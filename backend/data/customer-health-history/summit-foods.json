@@ -1,0 +1,87 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "SFD-003",
+  "customer_name": "Summit Foods Distribution",
+  "customer_profile": {
+    "segment": "Commercial",
+    "account_tier": "Tier-2",
+    "customer_since": "2019-03-01",
+    "account_manager": "Maria Lopez"
+  },
+  "current_contract": {
+    "contract_id": "CTR-305",
+    "product": "Electricity Supply",
+    "rate_plan": "Commercial Standard",
+    "start_date": "2025-09-01",
+    "end_date": "2028-02-01",
+    "annual_value": 410000
+  },
+  "contract_history": [
+    { "contract_id": "CTR-301", "start_date": "2019-03-01", "end_date": "2022-03-01", "annual_value": 380000, "term_months": 36 },
+    { "contract_id": "CTR-302", "start_date": "2022-03-01", "end_date": "2025-09-01", "annual_value": 400000, "term_months": 42 }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2028-02-01",
+      "days_to_renewal": 593,
+      "auto_renew": true,
+      "notice_period_days": 60,
+      "service_points": [
+        {
+          "service_point_id": "SP-301",
+          "address": "Centro de Distribución Norte",
+          "meters": [
+            { "meter_id": "MTR-S1", "type": "electricity", "unit": "MWh", "role": "main" }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "MWh",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 812,
+      "readings": [
+        { "reading_id": "RD-MTR-S1-2025-12", "meter_id": "MTR-S1", "period": "2025-12", "start_date": "2025-12-01", "end_date": "2025-12-31", "previous_index": 30000, "current_index": 30800, "consumed": 800, "expected": 805, "peak_demand_kw": 300, "read_status": "actual", "observations": [] },
+        { "reading_id": "RD-MTR-S1-2026-01", "meter_id": "MTR-S1", "period": "2026-01", "start_date": "2026-01-01", "end_date": "2026-01-31", "previous_index": 30800, "current_index": 31610, "consumed": 810, "expected": 808, "peak_demand_kw": 305, "read_status": "actual", "observations": [] },
+        { "reading_id": "RD-MTR-S1-2026-02", "meter_id": "MTR-S1", "period": "2026-02", "start_date": "2026-02-01", "end_date": "2026-02-28", "previous_index": 31610, "current_index": 32415, "consumed": 805, "expected": 810, "peak_demand_kw": 302, "read_status": "actual", "observations": [] },
+        { "reading_id": "RD-MTR-S1-2026-03", "meter_id": "MTR-S1", "period": "2026-03", "start_date": "2026-03-01", "end_date": "2026-03-31", "previous_index": 32415, "current_index": 33235, "consumed": 820, "expected": 812, "peak_demand_kw": 308, "read_status": "actual", "observations": [] },
+        { "reading_id": "RD-MTR-S1-2026-04", "meter_id": "MTR-S1", "period": "2026-04", "start_date": "2026-04-01", "end_date": "2026-04-30", "previous_index": 33235, "current_index": 34050, "consumed": 815, "expected": 814, "peak_demand_kw": 306, "read_status": "actual", "observations": [] },
+        { "reading_id": "RD-MTR-S1-2026-05", "meter_id": "MTR-S1", "period": "2026-05", "start_date": "2026-05-01", "end_date": "2026-05-31", "previous_index": 34050, "current_index": 34875, "consumed": 825, "expected": 816, "peak_demand_kw": 310, "read_status": "actual", "observations": [] }
+      ],
+      "rollup_monthly": [
+        { "period": "2025-12", "consumed": 800, "reliable": true },
+        { "period": "2026-01", "consumed": 810, "reliable": true },
+        { "period": "2026-02", "consumed": 805, "reliable": true },
+        { "period": "2026-03", "consumed": 820, "reliable": true },
+        { "period": "2026-04", "consumed": 815, "reliable": true },
+        { "period": "2026-05", "consumed": 825, "reliable": true }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 0,
+      "avg_payment_delay_days": 5,
+      "service_credits_owed": 0,
+      "invoices": [
+        { "invoice_id": "INV-S-2026-04", "issue_date": "2026-04-05", "due_date": "2026-05-05", "amount": 34000, "status": "paid", "paid_date": "2026-04-28", "days_overdue": 0, "reading_refs": ["RD-MTR-S1-2026-04"] },
+        { "invoice_id": "INV-S-2026-05", "issue_date": "2026-05-05", "due_date": "2026-06-04", "amount": 34500, "status": "paid", "paid_date": "2026-05-30", "days_overdue": 0, "reading_refs": ["RD-MTR-S1-2026-05"] }
+      ],
+      "disputes": []
+    },
+    "support": {
+      "csat_last": 4.6,
+      "csat_trend": "stable",
+      "tickets": []
+    }
+  },
+  "timeline": [
+    { "event_id": "EVT-S001", "timestamp": "2019-03-01T00:00:00Z", "type": "customer.enrolled", "title": "Cliente dado de alta", "domain": "Provisioning", "severity": "info", "impact": "neutral", "source": "provisioning_system", "actor": "system", "status": "completed", "related_to": [{ "type": "account", "id": "SFD-003" }], "tags": [] },
+    { "event_id": "EVT-S002", "timestamp": "2022-03-01T00:00:00Z", "type": "contract.renewed", "title": "Contrato renovado (CTR-302)", "domain": "Provisioning", "severity": "info", "impact": "positive", "source": "crm", "actor": "account_manager", "status": "completed", "related_to": [{ "type": "contract", "id": "CTR-302" }], "metrics": { "annual_value": 400000, "currency": "USD" }, "tags": ["renewal"] },
+    { "event_id": "EVT-S003", "timestamp": "2025-09-01T00:00:00Z", "type": "contract.renewed", "title": "Contrato renovado (CTR-305)", "domain": "Provisioning", "severity": "info", "impact": "positive", "source": "crm", "actor": "account_manager", "status": "completed", "related_to": [{ "type": "contract", "id": "CTR-305" }], "metrics": { "annual_value": 410000, "currency": "USD" }, "tags": ["renewal", "upsell"] },
+    { "event_id": "EVT-S004", "timestamp": "2026-05-30T12:00:00Z", "type": "billing.payment_received", "title": "Pago recibido a tiempo", "domain": "Billing", "severity": "info", "impact": "positive", "source": "billing_system", "actor": "customer", "status": "completed", "related_to": [{ "type": "invoice", "id": "INV-S-2026-05" }], "metrics": { "amount": 34500, "currency": "USD" }, "tags": ["healthy"] },
+    { "event_id": "EVT-S050", "timestamp": "2027-12-03T00:00:00Z", "type": "contract.notice_deadline", "title": "Fecha límite de aviso de renovación (60d)", "domain": "Provisioning", "severity": "low", "impact": "neutral", "source": "system", "actor": "system", "status": "scheduled", "related_to": [{ "type": "contract", "id": "CTR-305" }], "tags": ["renewal", "deadline"] },
+    { "event_id": "EVT-S051", "timestamp": "2028-02-01T00:00:00Z", "type": "contract.renewal_due", "title": "Vencimiento de contrato / renovación", "domain": "Provisioning", "severity": "low", "impact": "neutral", "source": "system", "actor": "system", "status": "scheduled", "related_to": [{ "type": "contract", "id": "CTR-305" }], "metrics": { "annual_value_at_risk": 410000, "currency": "USD" }, "tags": ["renewal"] }
+  ]
+}

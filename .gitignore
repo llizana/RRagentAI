@@ -1,0 +1,8 @@
+node_modules/
+dist/
+build/
+backend/data/findings/
+.env
+.env.local
+*.log
+.DS_Store

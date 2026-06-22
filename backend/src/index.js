@@ -1,0 +1,32 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import { loadData } from "./lib/dataStore.js";
+import customersRouter from "./routes/customers.js";
+import agentRouter from "./routes/agent.js";
+import aiRouter from "./routes/ai.js";
+import providerRouter from "./routes/provider.js";
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+app.use(cors());
+app.use(express.json());
+
+const loaded = loadData();
+
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", service: "Renewal & Retention Agent", data: loaded });
+});
+
+app.use("/api/customers", customersRouter);
+app.use("/api/agent", agentRouter);
+app.use("/api/ai", aiRouter);
+app.use("/api/provider", providerRouter);
+
+app.listen(PORT, () => {
+  console.log(`Renewal & Retention Agent backend en http://localhost:${PORT}`);
+  console.log(`Datos cargados: ${loaded.customers} clientes, ${loaded.contracts} contratos, ${loaded.policies} políticas`);
+});

@@ -1,0 +1,322 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "ABC-001",
+  "customer_name": "ABC Manufacturing",
+  "customer_profile": {
+    "segment": "Industrial",
+    "account_tier": "Tier-1",
+    "customer_since": "2020-01-01",
+    "account_manager": "John Smith"
+  },
+  "current_contract": {
+    "contract_id": "CTR-003",
+    "product": "Electricity Supply",
+    "rate_plan": "Industrial Tier A",
+    "start_date": "2026-01-01",
+    "end_date": "2027-01-01",
+    "annual_value": 1800000
+  },
+  "contract_history": [
+    { "contract_id": "CTR-001", "start_date": "2020-01-01", "end_date": "2023-01-01", "annual_value": 2500000, "term_months": 36 },
+    { "contract_id": "CTR-002", "start_date": "2023-01-01", "end_date": "2026-01-01", "annual_value": 2200000, "term_months": 24 }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2027-01-01",
+      "days_to_renewal": 198,
+      "auto_renew": false,
+      "notice_period_days": 90,
+      "service_points": [
+        {
+          "service_point_id": "SP-001",
+          "address": "Planta 1 - Parque Industrial",
+          "meters": [
+            { "meter_id": "MTR-A1", "type": "electricity", "unit": "MWh", "role": "main" },
+            { "meter_id": "MTR-A2", "type": "electricity", "unit": "MWh", "role": "auxiliary" }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "MWh",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 1180,
+      "readings": [
+        {
+          "reading_id": "RD-MTR-A1-2025-12", "meter_id": "MTR-A1", "period": "2025-12",
+          "start_date": "2025-12-01", "end_date": "2025-12-31",
+          "previous_index": 100000, "current_index": 100900, "consumed": 900,
+          "expected": 900, "peak_demand_kw": 850, "read_status": "actual", "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-A2-2025-12", "meter_id": "MTR-A2", "period": "2025-12",
+          "start_date": "2025-12-01", "end_date": "2025-12-31",
+          "previous_index": 50000, "current_index": 50300, "consumed": 300,
+          "expected": 300, "peak_demand_kw": 220, "read_status": "actual", "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-A1-2026-03", "meter_id": "MTR-A1", "period": "2026-03",
+          "start_date": "2026-03-01", "end_date": "2026-03-31",
+          "previous_index": 102610, "current_index": 103345, "consumed": 735,
+          "expected": 880, "peak_demand_kw": 690, "read_status": "actual", "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-A2-2026-03", "meter_id": "MTR-A2", "period": "2026-03",
+          "start_date": "2026-03-01", "end_date": "2026-03-31",
+          "previous_index": 50870, "current_index": 51115, "consumed": 245,
+          "expected": 290, "peak_demand_kw": 180, "read_status": "actual", "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-A1-2026-04", "meter_id": "MTR-A1", "period": "2026-04",
+          "start_date": "2026-04-01", "end_date": "2026-04-30",
+          "previous_index": 103345, "current_index": 103985, "consumed": 640,
+          "expected": 860, "peak_demand_kw": 640, "read_status": "actual", "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-A2-2026-04", "meter_id": "MTR-A2", "period": "2026-04",
+          "start_date": "2026-04-01", "end_date": "2026-04-30",
+          "previous_index": 51115, "current_index": 51325, "consumed": 210,
+          "expected": 285, "peak_demand_kw": 165, "read_status": "actual", "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-A1-2026-05", "meter_id": "MTR-A1", "period": "2026-05",
+          "start_date": "2026-05-01", "end_date": "2026-05-31",
+          "previous_index": 103985, "current_index": 104570, "consumed": 585,
+          "expected": 845, "peak_demand_kw": null, "read_status": "estimated",
+          "observations": [
+            { "type": "meter_fault", "note": "Medidor dañado; lectura estimada por promedio histórico" }
+          ]
+        },
+        {
+          "reading_id": "RD-MTR-A2-2026-05", "meter_id": "MTR-A2", "period": "2026-05",
+          "start_date": "2026-05-01", "end_date": "2026-05-31",
+          "previous_index": 51325, "current_index": 51520, "consumed": 195,
+          "expected": 280, "peak_demand_kw": 150, "read_status": "actual", "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-A1-2026-06", "meter_id": "MTR-A1", "period": "2026-06",
+          "start_date": "2026-06-01", "end_date": "2026-06-30",
+          "previous_index": 104570, "current_index": null, "consumed": null,
+          "expected": 840, "peak_demand_kw": null, "read_status": "no_read",
+          "observations": [
+            { "type": "no_access", "note": "No se pudo leer: acceso bloqueado en sitio SP-001" }
+          ]
+        },
+        {
+          "reading_id": "RD-MTR-A2-2026-06", "meter_id": "MTR-A2", "period": "2026-06",
+          "start_date": "2026-06-01", "end_date": "2026-06-30",
+          "previous_index": 51520, "current_index": null, "consumed": null,
+          "expected": 275, "peak_demand_kw": null, "read_status": "no_read",
+          "observations": [
+            { "type": "no_access", "note": "No se pudo leer: acceso bloqueado en sitio SP-001" }
+          ]
+        }
+      ],
+      "rollup_monthly": [
+        { "period": "2025-12", "consumed": 1200, "reliable": true },
+        { "period": "2026-01", "consumed": 1180, "reliable": true },
+        { "period": "2026-02", "consumed": 1100, "reliable": true },
+        { "period": "2026-03", "consumed": 980, "reliable": true },
+        { "period": "2026-04", "consumed": 850, "reliable": true },
+        { "period": "2026-05", "consumed": 780, "reliable": false },
+        { "period": "2026-06", "consumed": null, "reliable": false }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 310000,
+      "avg_payment_delay_days": 28,
+      "service_credits_owed": 9000,
+      "invoices": [
+        {
+          "invoice_id": "INV-2026-03", "issue_date": "2026-03-05", "due_date": "2026-04-04",
+          "amount": 158000, "status": "paid", "paid_date": "2026-04-02", "days_overdue": 0,
+          "reading_refs": ["RD-MTR-A1-2026-03", "RD-MTR-A2-2026-03"]
+        },
+        {
+          "invoice_id": "INV-2026-04", "issue_date": "2026-04-05", "due_date": "2026-05-05",
+          "amount": 150000, "status": "disputed", "days_overdue": 45, "disputed_amount": 150000,
+          "reading_refs": ["RD-MTR-A1-2026-04", "RD-MTR-A2-2026-04"]
+        },
+        {
+          "invoice_id": "INV-2026-05", "issue_date": "2026-05-05", "due_date": "2026-06-04",
+          "amount": 160000, "status": "open", "days_overdue": 14,
+          "reading_refs": ["RD-MTR-A1-2026-05", "RD-MTR-A2-2026-05"]
+        }
+      ],
+      "disputes": [
+        {
+          "dispute_id": "DSP-001",
+          "invoice_id": "INV-2026-04",
+          "reading_id": "RD-MTR-A1-2026-04",
+          "charge_type": "Demand charges",
+          "opened_date": "2026-05-12",
+          "amount": 150000,
+          "reason": "Demanda pico facturada incorrectamente",
+          "status": "open",
+          "age_days": 37
+        }
+      ]
+    },
+    "support": {
+      "csat_last": 2.4,
+      "csat_trend": "down",
+      "tickets": [
+        {
+          "ticket_id": "TK-5540",
+          "subject": "Cobro de demanda incorrecto",
+          "category": "billing",
+          "channel": "phone",
+          "severity": "critical",
+          "status": "open",
+          "opened_date": "2026-05-28",
+          "sla_target_hours": 24,
+          "sla_actual_hours": 20,
+          "sla_breached": false,
+          "related_to": [
+            { "type": "dispute", "id": "DSP-001" },
+            { "type": "invoice", "id": "INV-2026-04" }
+          ]
+        },
+        {
+          "ticket_id": "TK-5567",
+          "subject": "Corte de suministro en planta",
+          "category": "service",
+          "channel": "email",
+          "severity": "critical",
+          "status": "open",
+          "opened_date": "2026-06-05",
+          "sla_target_hours": 24,
+          "sla_actual_hours": 72,
+          "sla_breached": true,
+          "related_to": [
+            { "type": "service_point", "id": "SP-001" },
+            { "type": "meter", "id": "MTR-A1" }
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "event_id": "EVT-0001", "timestamp": "2020-01-01T00:00:00Z",
+      "type": "customer.enrolled", "title": "Cliente dado de alta",
+      "domain": "Provisioning", "severity": "info", "impact": "neutral",
+      "source": "provisioning_system", "actor": "system", "status": "completed",
+      "related_to": [{ "type": "account", "id": "ABC-001" }], "tags": []
+    },
+    {
+      "event_id": "EVT-0002", "timestamp": "2023-01-01T00:00:00Z",
+      "type": "contract.renewed", "title": "Contrato renovado (CTR-002)",
+      "domain": "Provisioning", "severity": "info", "impact": "positive",
+      "source": "crm", "actor": "account_manager", "status": "completed",
+      "related_to": [{ "type": "contract", "id": "CTR-002" }],
+      "metrics": { "annual_value": 2200000, "currency": "USD" }, "tags": ["renewal"]
+    },
+    {
+      "event_id": "EVT-0003", "timestamp": "2026-01-01T00:00:00Z",
+      "type": "contract.renewed", "title": "Contrato renovado (CTR-003)",
+      "domain": "Provisioning", "severity": "info", "impact": "neutral",
+      "source": "crm", "actor": "account_manager", "status": "completed",
+      "related_to": [{ "type": "contract", "id": "CTR-003" }],
+      "metrics": { "annual_value": 1800000, "previous_annual_value": 2200000, "currency": "USD" },
+      "tags": ["renewal", "downsell"],
+      "note": "Renovado pero con caída de valor anual (-18%)"
+    },
+    {
+      "event_id": "EVT-0004", "timestamp": "2026-04-15T08:00:00Z",
+      "type": "consumption.decline_detected", "title": "Caída de consumo detectada",
+      "domain": "Consumption", "severity": "medium", "impact": "negative",
+      "source": "analytics", "actor": "system", "status": "open",
+      "related_to": [{ "type": "service_point", "id": "SP-001" }, { "type": "meter", "id": "MTR-A1" }],
+      "metrics": { "from_mwh": 1180, "to_mwh": 850, "pct_change": -28, "window_days": 90 },
+      "tags": ["churn_signal"]
+    },
+    {
+      "event_id": "EVT-0005", "timestamp": "2026-05-12T09:30:00Z",
+      "type": "billing.dispute_opened", "title": "Disputa de factura abierta",
+      "domain": "Billing", "severity": "high", "impact": "negative",
+      "source": "billing_system", "actor": "customer", "status": "open",
+      "related_to": [{ "type": "dispute", "id": "DSP-001" }, { "type": "invoice", "id": "INV-2026-04" }],
+      "metrics": { "amount": 150000, "currency": "USD" },
+      "tags": ["payment_risk", "churn_signal"],
+      "note": "Cliente disputa los cargos de demanda de abril"
+    },
+    {
+      "event_id": "EVT-0006", "timestamp": "2026-05-20T14:00:00Z",
+      "type": "meter.fault_reported", "title": "Falla de medidor reportada",
+      "domain": "Consumption", "severity": "medium", "impact": "negative",
+      "source": "field_ops", "actor": "field_ops", "status": "open",
+      "related_to": [{ "type": "meter", "id": "MTR-A1" }, { "type": "reading", "id": "RD-MTR-A1-2026-05" }],
+      "tags": ["data_quality"],
+      "note": "Medidor dañado; la lectura de mayo quedó estimada (afecta la caída aparente de consumo)"
+    },
+    {
+      "event_id": "EVT-0007", "timestamp": "2026-05-28T10:15:00Z",
+      "type": "support.ticket_opened", "title": "Ticket crítico abierto (facturación)",
+      "domain": "Support", "severity": "high", "impact": "negative",
+      "source": "support_system", "actor": "customer", "status": "open",
+      "related_to": [
+        { "type": "ticket", "id": "TK-5540" },
+        { "type": "dispute", "id": "DSP-001" },
+        { "type": "invoice", "id": "INV-2026-04" }
+      ],
+      "tags": ["payment_risk"]
+    },
+    {
+      "event_id": "EVT-0008", "timestamp": "2026-06-02T00:00:00Z",
+      "type": "billing.dispute_resolution_overdue", "title": "Disputa excede plazo de resolución",
+      "domain": "Billing", "severity": "high", "impact": "negative",
+      "source": "system", "actor": "system", "status": "overdue",
+      "related_to": [{ "type": "dispute", "id": "DSP-001" }],
+      "metrics": { "sla_business_days": 15, "policy_ref": "BP-3" },
+      "tags": ["compliance", "payment_risk"],
+      "note": "Supera los 15 días hábiles que exige la política de facturación (BP-3)"
+    },
+    {
+      "event_id": "EVT-0009", "timestamp": "2026-06-05T07:45:00Z",
+      "type": "support.ticket_opened", "title": "Ticket crítico abierto (avería)",
+      "domain": "Support", "severity": "critical", "impact": "negative",
+      "source": "support_system", "actor": "customer", "status": "open",
+      "related_to": [
+        { "type": "ticket", "id": "TK-5567" },
+        { "type": "service_point", "id": "SP-001" },
+        { "type": "meter", "id": "MTR-A1" }
+      ],
+      "metrics": { "sla_target_hours": 24, "sla_actual_hours": 72, "sla_breached": true },
+      "tags": ["service_quality", "sla_breach"]
+    },
+    {
+      "event_id": "EVT-0010", "timestamp": "2026-06-10T11:00:00Z",
+      "type": "consumption.reading_failed", "title": "Lectura fallida - sin acceso",
+      "domain": "Consumption", "severity": "low", "impact": "negative",
+      "source": "meter_reading", "actor": "system", "status": "open",
+      "related_to": [
+        { "type": "service_point", "id": "SP-001" },
+        { "type": "reading", "id": "RD-MTR-A1-2026-06" }
+      ],
+      "tags": ["data_quality"],
+      "note": "Acceso bloqueado en sitio; junio no medido en ningún medidor de SP-001"
+    },
+    {
+      "event_id": "EVT-0050", "timestamp": "2026-10-03T00:00:00Z",
+      "type": "contract.notice_deadline", "title": "Fecha límite de aviso de renovación (90d)",
+      "domain": "Provisioning", "severity": "medium", "impact": "neutral",
+      "source": "system", "actor": "system", "status": "due",
+      "related_to": [{ "type": "contract", "id": "CTR-003" }],
+      "tags": ["renewal", "deadline"],
+      "note": "Derivado de renewal_date (2027-01-01) menos notice_period_days (90)"
+    },
+    {
+      "event_id": "EVT-0051", "timestamp": "2027-01-01T00:00:00Z",
+      "type": "contract.renewal_due", "title": "Vencimiento de contrato / renovación",
+      "domain": "Provisioning", "severity": "high", "impact": "neutral",
+      "source": "system", "actor": "system", "status": "scheduled",
+      "related_to": [{ "type": "contract", "id": "CTR-003" }],
+      "metrics": { "annual_value_at_risk": 1800000, "currency": "USD" },
+      "tags": ["renewal"]
+    }
+  ]
+}
