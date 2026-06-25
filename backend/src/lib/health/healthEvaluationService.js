@@ -1,5 +1,6 @@
-import { getHistory, saveHealthRecord } from "../dataStore.js";
+import { getHistory, saveHealthRecord, getHealthRecord } from "../dataStore.js";
 import { assess } from "../analysis.js";
+import { compareHealth } from "./healthComparisonService.js";
 
 /**
  * Customer Health Evaluation Service (EPIC-04 · STORY-01).
@@ -51,12 +52,17 @@ export function buildHealthRecord(history) {
 
 /**
  * Evalúa la salud de un cliente y persiste su Customer Health Record más
- * reciente. Devuelve el record, o null si el cliente no existe.
+ * reciente, enriquecido con la detección de cambios respecto a la evaluación
+ * anterior (tendencia + cambios). Devuelve el record, o null si el cliente no
+ * existe.
  * @param {string} customerId
  * @returns {object|null}
  */
 export function evaluateCustomerHealth(customerId) {
   const history = getHistory(customerId);
   if (!history) return null;
-  return saveHealthRecord(customerId, buildHealthRecord(history));
+  const previous = getHealthRecord(customerId); // record anterior (antes de sobrescribir)
+  const current = buildHealthRecord(history);
+  const comparison = compareHealth(previous, current); // { previousHealthScore, healthScoreDelta, healthTrend, changes }
+  return saveHealthRecord(customerId, { ...current, ...comparison });
 }
