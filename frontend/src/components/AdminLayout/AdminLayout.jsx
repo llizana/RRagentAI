@@ -1,30 +1,17 @@
 import { useEffect, useState } from "react";
+import { Outlet } from "react-router-dom";
 import Header from "./Header.jsx";
 import Sidebar from "./Sidebar.jsx";
-import Dashboard from "../../pages/BubuOperations/Dashboard.jsx";
-import Monitoring from "../../pages/BubuOperations/Monitoring.jsx";
-import Activity from "../../pages/BubuOperations/Activity.jsx";
-import PlatformHealth from "../../pages/BubuOperations/PlatformHealth.jsx";
-import Configuration from "../../pages/BubuOperations/Configuration.jsx";
 
 /**
  * Shell del BUBU Operations Center: Header + Sidebar persistente + contenido.
  *
- * Navegación dirigida por estado local (sin react-router, como el resto de la
- * app): seleccionar en el Sidebar solo cambia `page` y, por tanto, el contenido
- * principal. El tema se gestiona aquí con el mismo patrón que Workspace/AdminApp
- * (data-theme en <html> + localStorage "bubu_theme") para no duplicar lógica.
+ * La navegación la gestiona react-router (rutas anidadas bajo /admin): la página
+ * activa se renderiza en <Outlet/> y el Sidebar enlaza con NavLink, por lo que
+ * el shell no guarda estado de página. El tema se gestiona aquí con el mismo
+ * patrón que Workspace/AdminApp (data-theme en <html> + localStorage "bubu_theme").
  */
-const PAGES = {
-  dashboard: Dashboard,
-  monitoring: Monitoring,
-  activity: Activity,
-  platform: PlatformHealth,
-  configuration: Configuration,
-};
-
 export default function AdminLayout({ onBack }) {
-  const [page, setPage] = useState("dashboard");
   const [theme, setTheme] = useState(() => localStorage.getItem("bubu_theme") || "dark");
 
   useEffect(() => {
@@ -32,15 +19,13 @@ export default function AdminLayout({ onBack }) {
     localStorage.setItem("bubu_theme", theme);
   }, [theme]);
 
-  const Page = PAGES[page] ?? Dashboard;
-
   return (
     <div className="opsc">
       <Header theme={theme} onToggleTheme={() => setTheme((th) => (th === "dark" ? "light" : "dark"))} onBack={onBack} />
       <div className="opsc-body">
-        <Sidebar active={page} onSelect={setPage} />
+        <Sidebar />
         <main className="opsc-content">
-          <Page />
+          <Outlet />
         </main>
       </div>
     </div>
