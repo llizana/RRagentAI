@@ -2,6 +2,7 @@ node_modules/
 dist/
 build/
 backend/data/findings/
+backend/data/customer-health-records/
 backend/data/assignments.json
 backend/data/monitoring-programs.json
 backend/data/execution-history.json

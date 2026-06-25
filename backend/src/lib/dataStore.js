@@ -9,6 +9,7 @@ const HISTORY_DIR = join(DATA_DIR, "customer-health-history");
 const CONTRACT_DIR = join(DATA_DIR, "contracts");
 const POLICY_DIR = join(DATA_DIR, "policies");
 const FINDINGS_DIR = join(DATA_DIR, "findings");
+const HEALTH_RECORD_DIR = join(DATA_DIR, "customer-health-records");
 const ASSIGN_FILE = join(DATA_DIR, "assignments.json");
 
 /** @type {Map<string, object>} keyed by customer id (e.g. "abc-manufacturing") */
@@ -134,6 +135,20 @@ export function saveFindings(id, findings) {
 
 export function getFindings(id) {
   const file = join(FINDINGS_DIR, `${id}.json`);
+  if (!existsSync(file)) return null;
+  return JSON.parse(readFileSync(file, "utf-8"));
+}
+
+/** Persiste el Customer Health Record más reciente de un cliente (EPIC-04). */
+export function saveHealthRecord(id, record) {
+  if (!existsSync(HEALTH_RECORD_DIR)) mkdirSync(HEALTH_RECORD_DIR, { recursive: true });
+  writeFileSync(join(HEALTH_RECORD_DIR, `${id}.json`), JSON.stringify(record, null, 2));
+  return record;
+}
+
+/** Lee el Customer Health Record más reciente de un cliente, o null. */
+export function getHealthRecord(id) {
+  const file = join(HEALTH_RECORD_DIR, `${id}.json`);
   if (!existsSync(file)) return null;
   return JSON.parse(readFileSync(file, "utf-8"));
 }
