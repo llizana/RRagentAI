@@ -1197,3 +1197,53 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 0.5rem; }
   .mp-cards { display: grid; }
   .mp-field-row { grid-template-columns: 1fr; }
 }
+
+/* Scheduler Console (EPIC-03 · STORY-04) */
+.sc-top { display: grid; grid-template-columns: 1fr minmax(220px, 0.5fr); gap: 1rem; align-items: stretch; margin-bottom: 1.2rem; }
+.sc-status, .sc-controls { padding: 1rem 1.1rem; }
+.sc-status-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.sc-status-head h3, .sc-controls h3 { margin: 0 0 0.2rem; font-size: 0.98rem; color: var(--text-bright); }
+.sc-run-badge { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 999px; padding: 0.12rem 0.55rem; }
+.sc-run-badge.on { background: #14532d; color: #bbf7d0; }
+.sc-run-badge.off { background: var(--border); color: var(--text-2); }
+.sc-status-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0.8rem 0 0; }
+.sc-status-meta div { display: flex; flex-direction: column; }
+.sc-status-meta dt { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+.sc-status-meta dd { margin: 0; font-size: 0.85rem; color: var(--text); }
+.sc-controls-btns { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.7rem; }
+.sc-controls-btns button { width: 100%; }
+.danger-btn.sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+
+.sc-section { margin-top: 1.4rem; }
+.sc-h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 0.6rem; }
+
+/* Lista (tabla) + panel de detalle (split) */
+.sc-split { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem; align-items: start; }
+.sc-split-list { min-width: 0; overflow-x: auto; }
+.sc-exec-row { cursor: pointer; }
+.sc-exec-row.selected td { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent); }
+.sc-exec-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sc-details { padding: 1rem 1.1rem; position: sticky; top: 0; }
+.sc-details h3 { margin: 0 0 0.6rem; font-size: 0.95rem; color: var(--text-bright); }
+.sc-details-list { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.sc-details-list div { display: flex; flex-direction: column; gap: 0.1rem; }
+.sc-details-list dt { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+.sc-details-list dd { margin: 0; font-size: 0.85rem; color: var(--text); }
+.sc-mono { font-family: ui-monospace, monospace; font-size: 0.78rem; word-break: break-all; }
+.sc-details-error dd { color: #f87171; }
+
+/* Badges de estado de ejecución (chip autocontenido) */
+.sc-badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.sc-badge-completed { background: #14532d; color: #bbf7d0; }
+.sc-badge-failed { background: #7f1d1d; color: #fecaca; }
+.sc-badge-running { background: #1e3a5f; color: #bfdbfe; }
+.sc-badge-pending { background: var(--border); color: var(--text-2); }
+.sc-badge-cancelled { background: #3f3f46; color: #e4e4e7; }
+
+@media (max-width: 900px) {
+  .sc-top { grid-template-columns: 1fr; }
+  .sc-controls-btns { flex-direction: row; }
+  .sc-controls-btns button { width: auto; }
+  .sc-split { grid-template-columns: 1fr; }
+  .sc-details { position: static; }
+}

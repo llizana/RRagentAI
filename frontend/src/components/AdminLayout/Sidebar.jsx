@@ -21,6 +21,11 @@ const NAV = [
     icon: <><path d="M3 12h4l3 8 4-16 3 8h4" /></>,
   },
   {
+    slug: "scheduler",
+    labelKey: "ops.nav.scheduler",
+    icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  },
+  {
     slug: "activity",
     labelKey: "ops.nav.activity",
     icon: <><path d="M4 6h16M4 12h16M4 18h10" /></>,
