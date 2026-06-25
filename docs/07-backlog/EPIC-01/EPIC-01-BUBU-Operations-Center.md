@@ -340,3 +340,21 @@ Do not modify the Customer Success Workspace unless required for navigation.
 Create the minimum foundation required for future Epics.
 
 Future functionality will progressively replace the placeholder content introduced in this Epic.
+
+---
+
+# Implementation Notes (post-delivery)
+
+Two decisions taken during implementation diverge from this Epic's original
+assumptions and are recorded here. Full detail lives in
+`docs/03-architecture/bubu-operations-center.md` (Implementation Notes).
+
+1. **Routing.** The Epic assumed an existing routing solution to extend.
+   The application had none, so **react-router-dom v6** was introduced
+   (STORY-02) to meet the URL / direct-link / browser back-forward
+   requirements. The Operations Center lives under `/admin/*`.
+
+2. **Two administrative surfaces.** A pre-existing pool-admin workspace
+   ("Centro de BUBU") was retained at `/centro-bubu` and coexists with the
+   new Operations Center at `/admin/*`. Consolidating both into a single
+   administrative source of truth is a known follow-up for a later story.

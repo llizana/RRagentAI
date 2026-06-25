@@ -277,3 +277,68 @@ Administrators configure the platform.
 BUBU performs the work.
 
 Customer Success consumes the results.
+
+---
+
+# Implementation Notes (EPIC-01 — Foundation)
+
+This section records the concrete foundation delivered by EPIC-01
+(STORY-01 to STORY-04). It documents implementation decisions so the
+architecture and the codebase stay synchronized. The functional areas
+above remain the target; EPIC-01 delivers only their structural shell.
+
+## Frontend shell
+
+* `components/AdminLayout/` — `AdminLayout` (Header + persistent Sidebar +
+  content), plus reusable `SectionHeader` and `EmptyState`.
+* `pages/BubuOperations/` — `Dashboard`, `Monitoring`, `Activity`,
+  `PlatformHealth`, `Configuration`. During EPIC-01 every page is a
+  structural placeholder; no business data.
+* `components/dashboard/` — reusable `DashboardGrid` and `DashboardCard`
+  (the dashboard renders a responsive grid of placeholder cards).
+* Theme (light/dark) and i18n (es/en) reuse the existing app mechanisms;
+  no second design language is introduced.
+
+## Routing (decision)
+
+The application originally had no React routing solution; navigation was a
+state machine plus a custom windowing system. STORY-02 introduced
+**react-router-dom v6** — the first router in the application — to satisfy
+the URL, deep-link and browser back/forward requirements.
+
+Routes:
+
+```text
+/                     Customer Success Workspace
+/admin                redirect → /admin/dashboard
+/admin/dashboard      Operations Center — Dashboard
+/admin/monitoring     Operations Center — Monitoring
+/admin/activity       Operations Center — Activity
+/admin/platform-health  Operations Center — Platform Health
+/admin/configuration  Operations Center — Configuration
+/centro-bubu          existing pool-admin workspace (see below)
+```
+
+The login gate guards deep links: an unauthenticated admin URL shows login
+and then resolves to the requested route. Unknown routes redirect to `/`.
+
+## Two administrative surfaces (decision + follow-up)
+
+A pre-existing pool-operations admin (`AdminApp` / `AdminWindow`, labeled
+"Centro de BUBU") was retained and given the URL `/centro-bubu`. It now
+coexists with the new Operations Center at `/admin/*`.
+
+These two surfaces overlap conceptually. Consolidating them into a single
+administrative source of truth is a known follow-up for a later EPIC-01
+story, to honor the Single-Source-of-Truth guardrail.
+
+## Backend API foundation (STORY-04)
+
+* Namespace `GET /api/admin`, independent from Customer Success APIs.
+* `routes/admin.js` — thin controller; `lib/admin/adminService.js` —
+  service returning platform information
+  (`workspace`, `status`, `version`, `environment`). No business logic.
+* Registered in `src/index.js` using the existing Express mechanism (no
+  second Express application). Future stories extend this namespace.
+* Frontend `services/adminApi.js` exposes `getPlatformInfo()` (reuses the
+  shared `request()` helper). Not yet integrated into any page.
