@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { listCustomers, getHistory, getContract, getPoliciesText, getFindings } from "../dataStore.js";
+import { listCustomers, getHistory, getContract, getPoliciesText, getFindings, getAssignment } from "../dataStore.js";
 import { assess } from "../analysis.js";
 
 /**
@@ -54,15 +54,79 @@ export const PORTFOLIO_PROMPT = readPrompt("portfolio-qa.md");
  * which customers are at risk, comparisons, priorities, and resolve references
  * like "the first option" or "the critical client".
  */
-export function buildPortfolioContext() {
-  const rows = listCustomers().map((id) => {
-    const h = getHistory(id);
-    const a = assess(h);
-    const dh = h.domain_health ?? {};
-    const signals = (a.signals ?? []).map((s) => s.message).join("; ");
-    const f = getFindings(id);
-    const value = h.current_contract?.annual_value;
-    return `- ${h.customer_name} (id: ${id}) — estado ${a.status}, prioridad ${a.priority}, valor anual ${value ? `$${value.toLocaleString("en-US")}` : "?"}, renovación en ${dh.provisioning?.days_to_renewal ?? "?"} días. Señales: ${signals || "ninguna"}.${f?.summary ? ` Resumen IA: ${f.summary}` : ""}`;
-  });
-  return rows.join("\n");
+
+/**
+ * Devuelve los ids de clientes mencionados en el mensaje (por id, nombre
+ * completo o primer token del nombre). Limita a 2 para acotar el contexto.
+ */
+export function mentionedCustomerIds(message) {
+  const m = String(message || "").toLowerCase();
+  const tokens = new Set(m.split(/[^a-z0-9-]+/).filter(Boolean));
+  return listCustomers()
+    .filter((id) => {
+      const h = getHistory(id);
+      const name = String(h?.customer_name || "").toLowerCase();
+      const first = name.split(/\s+/)[0] || "";
+      return tokens.has(id) || (name && m.includes(name)) || (first.length >= 3 && tokens.has(first));
+    })
+    .slice(0, 2);
+}
+
+/** Datos crudos completos (history + contrato + findings) de los ids dados. */
+export function buildCustomerDeepContext(ids) {
+  return ids
+    .map((id) => {
+      const h = getHistory(id);
+      const c = getContract(id);
+      const f = getFindings(id);
+      return [
+        `### ${h.customer_name} (id: ${id}) — DATOS CRUDOS (customer-health-history.json)`,
+        "```json",
+        JSON.stringify(h, null, 2),
+        "```",
+        c ? `Contrato:\n${c}` : "",
+        f ? `Findings:\n\`\`\`json\n${JSON.stringify(f, null, 2)}\n\`\`\`` : "",
+      ].filter(Boolean).join("\n");
+    })
+    .join("\n\n");
+}
+
+function customerRow(id) {
+  const h = getHistory(id);
+  const a = assess(h);
+  const dh = h.domain_health ?? {};
+  const signals = (a.signals ?? []).map((s) => s.message).join("; ");
+  const f = getFindings(id);
+  const value = h.current_contract?.annual_value;
+  return `- ${h.customer_name} (id: ${id}) — estado ${a.status}, prioridad ${a.priority}, valor anual ${value ? `$${value.toLocaleString("en-US")}` : "?"}, renovación en ${dh.provisioning?.days_to_renewal ?? "?"} días. Señales: ${signals || "ninguna"}.${f?.summary ? ` Resumen IA: ${f.summary}` : ""}`;
+}
+
+/**
+ * Contexto del portafolio separado en TRES grupos según la asignación:
+ *  - "Tu portafolio": clientes asignados al usuario (owner).
+ *  - "Disponibles": sin asignar — el usuario puede tomarlos.
+ *  - "Tomados por otros": los trabaja otro usuario → NO ofrecerlos para tomar.
+ */
+export function buildPortfolioContext(owner) {
+  const mine = [], available = [], taken = [];
+  for (const id of listCustomers()) {
+    const a = getAssignment(id);
+    if (owner && a === owner) mine.push(id);
+    else if (!a) available.push(id);
+    else taken.push(id);
+  }
+  const fmt = (arr) => (arr.length ? arr.map(customerRow).join("\n") : "  (ninguno)");
+  const takenFmt = taken.length
+    ? taken.map((id) => `${customerRow(id)} [YA TOMADO POR: ${getAssignment(id)}]`).join("\n")
+    : "  (ninguno)";
+  return [
+    `### TU PORTAFOLIO — asignados a ti (${mine.length})`,
+    fmt(mine),
+    "",
+    `### DISPONIBLES — sin tomar, el usuario puede tomarlos (${available.length})`,
+    fmt(available),
+    "",
+    `### YA TOMADOS POR OTROS USUARIOS — los trabaja otro, NO ofrecerlos para tomar (${taken.length})`,
+    takenFmt,
+  ].join("\n");
 }

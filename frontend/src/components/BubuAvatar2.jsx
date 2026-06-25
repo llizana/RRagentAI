@@ -16,10 +16,10 @@ export default function BubuAvatar2({ state = "idle", size = 84, alive = false }
         <div className="bubu2-gloss"><span className="g1" /></div>
         <svg viewBox="0 0 100 100" className="bubu2-svg" aria-hidden="true">
           <defs>
-            <radialGradient id="b2head" cx="40%" cy="26%" r="82%">
+            <radialGradient id="b2head" cx="42%" cy="32%" r="92%">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="52%" stopColor="#e7ecf3" />
-              <stop offset="100%" stopColor="#7c889d" />
+              <stop offset="70%" stopColor="#fbfdff" />
+              <stop offset="100%" stopColor="#eaeff7" />
             </radialGradient>
             <radialGradient id="b2brainFill" cx="50%" cy="42%" r="62%">
               <stop offset="0%" stopColor="#3450d6" />

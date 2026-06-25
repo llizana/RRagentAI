@@ -1,0 +1,467 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "PEDR-519",
+  "customer_name": "Pedro Navaja Corporation",
+  "customer_profile": {
+    "segment": "Commercial",
+    "account_tier": "Tier-1",
+    "customer_since": "2019-01-01",
+    "account_manager": "Sofia Ramirez"
+  },
+  "current_contract": {
+    "contract_id": "CTR-PEDR-2026",
+    "product": "Dual Fuel",
+    "rate_plan": "Indexed Wholesale",
+    "start_date": "2025-11-30",
+    "end_date": "2026-11-30",
+    "annual_value": 551000
+  },
+  "contract_history": [
+    {
+      "contract_id": "CTR-PEDR-2025",
+      "start_date": "2024-11-30",
+      "end_date": "2025-11-30",
+      "annual_value": 523000,
+      "term_months": 12
+    },
+    {
+      "contract_id": "CTR-PEDR-2026",
+      "start_date": "2025-11-30",
+      "end_date": "2026-11-30",
+      "annual_value": 551000,
+      "term_months": 12
+    }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2026-11-30",
+      "days_to_renewal": 165,
+      "auto_renew": false,
+      "notice_period_days": 90,
+      "service_points": [
+        {
+          "service_point_id": "SP-PEDR1",
+          "address": "Nave Industrial 4 - Commercial",
+          "meters": [
+            {
+              "meter_id": "MTR-PEDR1",
+              "type": "electricity",
+              "unit": "MWh",
+              "role": "main"
+            }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "MWh",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 400,
+      "readings": [
+        {
+          "reading_id": "RD-MTR-PEDR1-2025-12",
+          "meter_id": "MTR-PEDR1",
+          "period": "2025-12",
+          "start_date": "2025-12-01",
+          "end_date": "2025-12-28",
+          "previous_index": 96651,
+          "current_index": 97061,
+          "consumed": 410,
+          "expected": 400,
+          "peak_demand_kw": 165,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-PEDR1-2026-01",
+          "meter_id": "MTR-PEDR1",
+          "period": "2026-01",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "previous_index": 97061,
+          "current_index": 97441,
+          "consumed": 380,
+          "expected": 400,
+          "peak_demand_kw": 150,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-PEDR1-2026-02",
+          "meter_id": "MTR-PEDR1",
+          "period": "2026-02",
+          "start_date": "2026-02-01",
+          "end_date": "2026-02-28",
+          "previous_index": 97441,
+          "current_index": 97791,
+          "consumed": 350,
+          "expected": 400,
+          "peak_demand_kw": 140,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-PEDR1-2026-03",
+          "meter_id": "MTR-PEDR1",
+          "period": "2026-03",
+          "start_date": "2026-03-01",
+          "end_date": "2026-03-28",
+          "previous_index": 97791,
+          "current_index": 98111,
+          "consumed": 320,
+          "expected": 400,
+          "peak_demand_kw": 130,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-PEDR1-2026-04",
+          "meter_id": "MTR-PEDR1",
+          "period": "2026-04",
+          "start_date": "2026-04-01",
+          "end_date": "2026-04-28",
+          "previous_index": 98111,
+          "current_index": 98391,
+          "consumed": 280,
+          "expected": 400,
+          "peak_demand_kw": 110,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-PEDR1-2026-05",
+          "meter_id": "MTR-PEDR1",
+          "period": "2026-05",
+          "start_date": "2026-05-01",
+          "end_date": "2026-05-28",
+          "previous_index": 98391,
+          "current_index": 98641,
+          "consumed": 250,
+          "expected": 400,
+          "peak_demand_kw": 100,
+          "read_status": "estimated",
+          "observations": [
+            "Medidor con avería, lectura estimada"
+          ]
+        },
+        {
+          "reading_id": "RD-MTR-PEDR1-2026-06",
+          "meter_id": "MTR-PEDR1",
+          "period": "2026-06",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-28",
+          "previous_index": 98641,
+          "current_index": 98641,
+          "consumed": null,
+          "expected": 400,
+          "peak_demand_kw": 90,
+          "read_status": "no_read",
+          "observations": [
+            "Sin acceso al medidor"
+          ]
+        }
+      ],
+      "rollup_monthly": [
+        {
+          "period": "2025-12",
+          "consumed": 410,
+          "reliable": true
+        },
+        {
+          "period": "2026-01",
+          "consumed": 380,
+          "reliable": true
+        },
+        {
+          "period": "2026-02",
+          "consumed": 350,
+          "reliable": true
+        },
+        {
+          "period": "2026-03",
+          "consumed": 320,
+          "reliable": true
+        },
+        {
+          "period": "2026-04",
+          "consumed": 280,
+          "reliable": true
+        },
+        {
+          "period": "2026-05",
+          "consumed": 250,
+          "reliable": false
+        },
+        {
+          "period": "2026-06",
+          "consumed": null,
+          "reliable": false
+        }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 42900,
+      "avg_payment_delay_days": 41,
+      "service_credits_owed": 6000,
+      "invoices": [
+        {
+          "invoice_id": "INV-PEDR-2026-04",
+          "issue_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "amount": 18800,
+          "status": "paid",
+          "paid_date": "2026-04-29",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-PEDR1-2026-04"
+          ]
+        },
+        {
+          "invoice_id": "INV-PEDR-2026-05",
+          "issue_date": "2026-05-05",
+          "due_date": "2026-06-04",
+          "amount": 16800,
+          "status": "paid",
+          "paid_date": "2026-05-24",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-PEDR1-2026-05"
+          ]
+        },
+        {
+          "invoice_id": "INV-PEDR-2026-06",
+          "issue_date": "2026-06-05",
+          "due_date": "2026-07-05",
+          "amount": 26800,
+          "status": "overdue",
+          "paid_date": null,
+          "days_overdue": 46,
+          "reading_refs": [
+            "RD-MTR-PEDR1-2026-06"
+          ]
+        }
+      ],
+      "disputes": [
+        {
+          "dispute_id": "DSP-PEDR-001",
+          "invoice_id": "INV-PEDR-2026-06",
+          "amount": 16100,
+          "reason": "Cargo por demanda en pico cuestionado",
+          "charge_type": "demand_charge",
+          "status": "open"
+        }
+      ]
+    },
+    "support": {
+      "csat_last": 2.5,
+      "csat_trend": "down",
+      "tickets": [
+        {
+          "ticket_id": "TK-PEDR-9001",
+          "subject": "Corte de suministro intermitente",
+          "category": "outage",
+          "channel": "phone",
+          "severity": "critical",
+          "status": "open",
+          "opened_date": "2026-05-12",
+          "resolved_date": null,
+          "sla_target_hours": 4,
+          "sla_actual_hours": 36,
+          "sla_breached": true,
+          "related_to": [
+            {
+              "type": "service_point",
+              "id": "SP-PEDR1"
+            }
+          ]
+        },
+        {
+          "ticket_id": "TK-PEDR-9002",
+          "subject": "Disputa de factura sin resolver",
+          "category": "billing",
+          "channel": "email",
+          "severity": "critical",
+          "status": "open",
+          "opened_date": "2026-06-03",
+          "resolved_date": null,
+          "sla_target_hours": 48,
+          "sla_actual_hours": 120,
+          "sla_breached": true,
+          "related_to": [
+            {
+              "type": "invoice",
+              "id": "INV-PEDR-2026-06"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "event_id": "EVT-PEDR-001",
+      "timestamp": "2019-01-01T00:00:00Z",
+      "type": "customer.enrolled",
+      "title": "Cliente dado de alta",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "provisioning_system",
+      "actor": "system",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "account",
+          "id": "PEDR-519"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-PEDR-002",
+      "timestamp": "2025-11-30T00:00:00Z",
+      "type": "contract.renewed",
+      "title": "Contrato renovado (CTR-PEDR-2026)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "Sofia Ramirez",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-PEDR-2026"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-PEDR-010",
+      "timestamp": "2026-03-15T00:00:00Z",
+      "type": "consumption.decline_detected",
+      "title": "Caída de consumo detectada",
+      "domain": "Consumption",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "metering",
+      "actor": "system",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "meter",
+          "id": "MTR-PEDR1"
+        }
+      ],
+      "tags": [
+        "risk"
+      ]
+    },
+    {
+      "event_id": "EVT-PEDR-011",
+      "timestamp": "2026-05-20T00:00:00Z",
+      "type": "meter.fault_reported",
+      "title": "Falla de medidor reportada",
+      "domain": "Consumption",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "field_ops",
+      "actor": "technician",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "meter",
+          "id": "MTR-PEDR1"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-PEDR-012",
+      "timestamp": "2026-06-05T00:00:00Z",
+      "type": "billing.dispute_opened",
+      "title": "Disputa de factura abierta",
+      "domain": "Billing",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "billing_system",
+      "actor": "customer",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "invoice",
+          "id": "INV-PEDR-2026-06"
+        }
+      ],
+      "tags": [
+        "dispute"
+      ]
+    },
+    {
+      "event_id": "EVT-PEDR-013",
+      "timestamp": "2026-06-03T00:00:00Z",
+      "type": "support.critical_ticket",
+      "title": "Ticket crítico abierto (avería)",
+      "domain": "Support",
+      "severity": "critical",
+      "impact": "negative",
+      "source": "support_desk",
+      "actor": "customer",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "ticket",
+          "id": "TK-PEDR-9001"
+        }
+      ],
+      "tags": [
+        "sla"
+      ]
+    },
+    {
+      "event_id": "EVT-PEDR-090",
+      "timestamp": "2026-09-01T00:00:00Z",
+      "type": "contract.notice_deadline",
+      "title": "Fecha límite de aviso de renovación (90d)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "scheduled",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-PEDR-2026"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    },
+    {
+      "event_id": "EVT-PEDR-091",
+      "timestamp": "2026-11-30T00:00:00Z",
+      "type": "contract.renewal_due",
+      "title": "Vencimiento de contrato / renovación",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "due",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-PEDR-2026"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    }
+  ]
+}

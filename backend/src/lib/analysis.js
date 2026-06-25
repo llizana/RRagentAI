@@ -103,4 +103,43 @@ export function assess(history) {
   return { status, priority, score, signals, decline, affectedDomains };
 }
 
+/**
+ * Findings "base" derivados SOLO de la heurística (sin IA), con la misma forma
+ * que produce el agente. Sirve para que un cliente recién generado muestre un
+ * análisis al instante; el agente IA lo reemplaza luego con uno más rico.
+ */
+export function buildHeuristicFindings(history) {
+  const a = assess(history);
+  const dh = history.domain_health ?? {};
+  const evidence = a.signals.map((s) => `[${s.domain}] ${s.message}`);
+  const domains = [...new Set(a.signals.filter((s) => !(s.domain === "Consumption" && s.severity === "low")).map((s) => s.domain))];
+  const summary = a.status === "Stable"
+    ? `${history.customer_name} se mantiene estable; sin señales críticas de deterioro.`
+    : `${history.customer_name} en estado ${a.status} (prioridad ${a.priority}): ${evidence.slice(0, 3).join("; ") || "señales de riesgo detectadas"}.`;
+  const days = dh.provisioning?.days_to_renewal;
+  return {
+    status: a.status,
+    priority: a.priority,
+    customer_id: history.customer_id,
+    customer_name: history.customer_name,
+    summary,
+    root_cause: {
+      explanation: a.status === "Stable"
+        ? "Sin deterioro material en los dominios monitoreados."
+        : `Deterioro en ${domains.join(", ") || "uno o más dominios"} según las señales detectadas.`,
+      evidence,
+      affected_domains: domains,
+      timeline_correlation: "Correlación detallada pendiente del análisis IA.",
+    },
+    contract_review: { breached_clauses: [], at_risk_obligations: [], escalation_required: [] },
+    policy_review: { violations: [], required_actions: [], compliance_risks: [] },
+    recommendations: {
+      immediate: a.status === "Critical" ? ["Contactar al cliente y estabilizar los dominios en riesgo."] : [],
+      short_term: a.status !== "Stable" ? ["Dar seguimiento a las señales detectadas."] : [],
+      renewal: typeof days === "number" && days <= 240 ? ["Preparar estrategia de renovación anticipada."] : [],
+    },
+    heuristic_only: true,
+  };
+}
+
 export { STATUS, PRIORITY };

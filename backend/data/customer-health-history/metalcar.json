@@ -1,0 +1,348 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "META-444",
+  "customer_name": "MetalCar",
+  "customer_profile": {
+    "segment": "Manufacturing",
+    "account_tier": "Tier-2",
+    "customer_since": "2021-09-01",
+    "account_manager": "Maria Lopez"
+  },
+  "current_contract": {
+    "contract_id": "CTR-META-2027",
+    "product": "Electricity Supply",
+    "rate_plan": "Industrial Tier A",
+    "start_date": "2026-09-30",
+    "end_date": "2027-09-30",
+    "annual_value": 1817000
+  },
+  "contract_history": [
+    {
+      "contract_id": "CTR-META-2026",
+      "start_date": "2025-09-30",
+      "end_date": "2026-09-30",
+      "annual_value": 1726000,
+      "term_months": 12
+    },
+    {
+      "contract_id": "CTR-META-2027",
+      "start_date": "2026-09-30",
+      "end_date": "2027-09-30",
+      "annual_value": 1817000,
+      "term_months": 12
+    }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2027-09-30",
+      "days_to_renewal": 469,
+      "auto_renew": true,
+      "notice_period_days": 90,
+      "service_points": [
+        {
+          "service_point_id": "SP-META1",
+          "address": "Sede Corporativa - Manufacturing",
+          "meters": [
+            {
+              "meter_id": "MTR-META1",
+              "type": "electricity",
+              "unit": "MWh",
+              "role": "main"
+            }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "MWh",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 1240,
+      "readings": [
+        {
+          "reading_id": "RD-MTR-META1-2025-12",
+          "meter_id": "MTR-META1",
+          "period": "2025-12",
+          "start_date": "2025-12-01",
+          "end_date": "2025-12-28",
+          "previous_index": 44485,
+          "current_index": 45745,
+          "consumed": 1260,
+          "expected": 1240,
+          "peak_demand_kw": 505,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-META1-2026-01",
+          "meter_id": "MTR-META1",
+          "period": "2026-01",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "previous_index": 45745,
+          "current_index": 47005,
+          "consumed": 1260,
+          "expected": 1240,
+          "peak_demand_kw": 505,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-META1-2026-02",
+          "meter_id": "MTR-META1",
+          "period": "2026-02",
+          "start_date": "2026-02-01",
+          "end_date": "2026-02-28",
+          "previous_index": 47005,
+          "current_index": 48255,
+          "consumed": 1250,
+          "expected": 1240,
+          "peak_demand_kw": 500,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-META1-2026-03",
+          "meter_id": "MTR-META1",
+          "period": "2026-03",
+          "start_date": "2026-03-01",
+          "end_date": "2026-03-28",
+          "previous_index": 48255,
+          "current_index": 49505,
+          "consumed": 1250,
+          "expected": 1240,
+          "peak_demand_kw": 500,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-META1-2026-04",
+          "meter_id": "MTR-META1",
+          "period": "2026-04",
+          "start_date": "2026-04-01",
+          "end_date": "2026-04-28",
+          "previous_index": 49505,
+          "current_index": 50755,
+          "consumed": 1250,
+          "expected": 1240,
+          "peak_demand_kw": 500,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-META1-2026-05",
+          "meter_id": "MTR-META1",
+          "period": "2026-05",
+          "start_date": "2026-05-01",
+          "end_date": "2026-05-28",
+          "previous_index": 50755,
+          "current_index": 51995,
+          "consumed": 1240,
+          "expected": 1240,
+          "peak_demand_kw": 495,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-META1-2026-06",
+          "meter_id": "MTR-META1",
+          "period": "2026-06",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-28",
+          "previous_index": 51995,
+          "current_index": 53235,
+          "consumed": 1240,
+          "expected": 1240,
+          "peak_demand_kw": 495,
+          "read_status": "actual",
+          "observations": []
+        }
+      ],
+      "rollup_monthly": [
+        {
+          "period": "2025-12",
+          "consumed": 1260,
+          "reliable": true
+        },
+        {
+          "period": "2026-01",
+          "consumed": 1260,
+          "reliable": true
+        },
+        {
+          "period": "2026-02",
+          "consumed": 1250,
+          "reliable": true
+        },
+        {
+          "period": "2026-03",
+          "consumed": 1250,
+          "reliable": true
+        },
+        {
+          "period": "2026-04",
+          "consumed": 1250,
+          "reliable": true
+        },
+        {
+          "period": "2026-05",
+          "consumed": 1240,
+          "reliable": true
+        },
+        {
+          "period": "2026-06",
+          "consumed": 1240,
+          "reliable": true
+        }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 0,
+      "avg_payment_delay_days": 5,
+      "service_credits_owed": 0,
+      "invoices": [
+        {
+          "invoice_id": "INV-META-2026-04",
+          "issue_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "amount": 68800,
+          "status": "paid",
+          "paid_date": "2026-04-27",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-META1-2026-04"
+          ]
+        },
+        {
+          "invoice_id": "INV-META-2026-05",
+          "issue_date": "2026-05-05",
+          "due_date": "2026-06-04",
+          "amount": 68200,
+          "status": "paid",
+          "paid_date": "2026-05-16",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-META1-2026-05"
+          ]
+        },
+        {
+          "invoice_id": "INV-META-2026-06",
+          "issue_date": "2026-06-05",
+          "due_date": "2026-07-05",
+          "amount": 68200,
+          "status": "paid",
+          "paid_date": "2026-07-02",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-META1-2026-06"
+          ]
+        }
+      ],
+      "disputes": []
+    },
+    "support": {
+      "csat_last": 4.5,
+      "csat_trend": "up",
+      "tickets": [
+        {
+          "ticket_id": "TK-META-5001",
+          "subject": "Consulta de factura mensual",
+          "category": "billing",
+          "channel": "email",
+          "severity": "low",
+          "status": "resolved",
+          "opened_date": "2026-05-10",
+          "resolved_date": "2026-05-11",
+          "sla_target_hours": 48,
+          "sla_actual_hours": 20,
+          "sla_breached": false,
+          "related_to": []
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "event_id": "EVT-META-001",
+      "timestamp": "2021-09-01T00:00:00Z",
+      "type": "customer.enrolled",
+      "title": "Cliente dado de alta",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "provisioning_system",
+      "actor": "system",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "account",
+          "id": "META-444"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-META-002",
+      "timestamp": "2026-09-30T00:00:00Z",
+      "type": "contract.renewed",
+      "title": "Contrato renovado (CTR-META-2027)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "Maria Lopez",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-META-2027"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-META-090",
+      "timestamp": "2027-07-02T00:00:00Z",
+      "type": "contract.notice_deadline",
+      "title": "Fecha límite de aviso de renovación (90d)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "scheduled",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-META-2027"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    },
+    {
+      "event_id": "EVT-META-091",
+      "timestamp": "2027-09-30T00:00:00Z",
+      "type": "contract.renewal_due",
+      "title": "Vencimiento de contrato / renovación",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "due",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-META-2027"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    }
+  ]
+}

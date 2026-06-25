@@ -1,9 +1,9 @@
 # Renewal & Retention Agent (MVP)
 
-Agente de IA que monitorea la salud de los clientes, detecta deterioro, identifica riesgos contractuales y de cumplimiento (policies), genera recomendaciones de retención y produce un **watchlist priorizado**. Incluye un chat conversacional por cliente. Basado en [Sdd-document.md](Sdd-document.md).
+Agente de IA que monitorea la salud de los clientes, detecta deterioro, identifica riesgos contractuales y de cumplimiento (policies), genera recomendaciones de retención y produce un **watchlist priorizado**. Incluye un chat conversacional por cliente y un workspace BUBU para gestión del portafolio. Basado en [Sdd-document.md](Sdd-document.md).
 
-- **Backend**: Node.js + Express + OpenAI. Análisis heurístico determinista + análisis IA estructurado.
-- **Frontend**: React + Vite. Tres pantallas: Portfolio Dashboard, Customer Health History y Renewal & Retention Chat.
+- **Backend**: Node.js + Express + proveedores OpenAI-compatible (OpenAI, Globant GEAI, DeepSeek). Análisis heurístico determinista + análisis IA estructurado.
+- **Frontend**: React + Vite. Workspace BUBU con dashboard, cartera, detalle de cliente, administración y chat.
 
 ## Estructura
 
@@ -13,12 +13,13 @@ SalesForceIA/
 │   ├── data/
 │   │   ├── customer-health-history/*.json   # historial de salud (input 1)
 │   │   ├── contracts/*.md                    # contratos (input 2)
-│   │   ├── policies/*.md                      # base de conocimiento de políticas (input 3)
-│   │   └── findings/*.json                    # hallazgos generados (gitignored)
+│   │   ├── policies/*.md                     # base de conocimiento de políticas (input 3)
+│   │   ├── findings/*.json                   # hallazgos generados (gitignored)
+│   │   └── assignments.json                  # asignaciones de portafolio (gitignored)
 │   └── src/
 │       ├── lib/         # dataStore, analysis (heurística), agent (OpenAI), watchlist
 │       └── routes/      # customers, agent, ai
-└── frontend/            # SPA React (3 pantallas)
+└── frontend/            # SPA React + workspace BUBU
 ```
 
 ## Puesta en marcha
@@ -62,11 +63,19 @@ El frontend hace proxy de `/api` hacia el backend en el puerto 3001.
 
 ## Variables de entorno (backend/.env)
 
-| Variable          | Descripción                              |
-| ----------------- | ---------------------------------------- |
-| `OPENAI_API_KEY`  | Clave de API de OpenAI                   |
-| `OPENAI_MODEL`    | Modelo (por defecto `gpt-4o-mini`)       |
-| `PORT`            | Puerto del backend (por defecto 3001)    |
+| Variable              | Descripción                                      |
+| --------------------- | ------------------------------------------------ |
+| `ACTIVE_PROVIDER`     | Proveedor inicial: `openai`, `geai` o `deepseek` |
+| `OPENAI_API_KEY`      | Clave de API de OpenAI                           |
+| `OPENAI_MODEL`        | Modelo OpenAI (por defecto `gpt-4o-mini`)        |
+| `GEAI_API_KEY`        | Clave de Globant GEAI                            |
+| `GEAI_BASE_URL`       | Endpoint OpenAI-compatible de GEAI               |
+| `GEAI_MODEL`          | Modelo GEAI                                      |
+| `DEEPSEEK_API_KEY`    | Clave de DeepSeek                                |
+| `DEEPSEEK_BASE_URL`   | Endpoint DeepSeek opcional                       |
+| `DEEPSEEK_MODEL`      | Modelo DeepSeek                                  |
+| `OPENAI_JSON_MODE`    | `false` si el proxy no soporta JSON mode nativo  |
+| `PORT`                | Puerto del backend (por defecto 3001)            |
 
 ## Datos de ejemplo
 

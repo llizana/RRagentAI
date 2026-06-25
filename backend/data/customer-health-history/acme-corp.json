@@ -1,0 +1,348 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "ACME-512",
+  "customer_name": "Acme Corp",
+  "customer_profile": {
+    "segment": "Logistics",
+    "account_tier": "Tier-2",
+    "customer_since": "2018-09-01",
+    "account_manager": "Alex Brown"
+  },
+  "current_contract": {
+    "contract_id": "CTR-ACME-2027",
+    "product": "Gas Supply",
+    "rate_plan": "Fixed 12M",
+    "start_date": "2026-06-11",
+    "end_date": "2027-06-11",
+    "annual_value": 1274000
+  },
+  "contract_history": [
+    {
+      "contract_id": "CTR-ACME-2026",
+      "start_date": "2025-06-11",
+      "end_date": "2026-06-11",
+      "annual_value": 1210000,
+      "term_months": 12
+    },
+    {
+      "contract_id": "CTR-ACME-2027",
+      "start_date": "2026-06-11",
+      "end_date": "2027-06-11",
+      "annual_value": 1274000,
+      "term_months": 12
+    }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2027-06-11",
+      "days_to_renewal": 358,
+      "auto_renew": true,
+      "notice_period_days": 90,
+      "service_points": [
+        {
+          "service_point_id": "SP-ACME1",
+          "address": "Planta Norte - Logistics",
+          "meters": [
+            {
+              "meter_id": "MTR-ACME1",
+              "type": "gas",
+              "unit": "m3",
+              "role": "main"
+            }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "m3",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 1100,
+      "readings": [
+        {
+          "reading_id": "RD-MTR-ACME1-2025-12",
+          "meter_id": "MTR-ACME1",
+          "period": "2025-12",
+          "start_date": "2025-12-01",
+          "end_date": "2025-12-28",
+          "previous_index": 110257,
+          "current_index": 111377,
+          "consumed": 1120,
+          "expected": 1100,
+          "peak_demand_kw": 450,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-ACME1-2026-01",
+          "meter_id": "MTR-ACME1",
+          "period": "2026-01",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "previous_index": 111377,
+          "current_index": 112477,
+          "consumed": 1100,
+          "expected": 1100,
+          "peak_demand_kw": 440,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-ACME1-2026-02",
+          "meter_id": "MTR-ACME1",
+          "period": "2026-02",
+          "start_date": "2026-02-01",
+          "end_date": "2026-02-28",
+          "previous_index": 112477,
+          "current_index": 113557,
+          "consumed": 1080,
+          "expected": 1100,
+          "peak_demand_kw": 430,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-ACME1-2026-03",
+          "meter_id": "MTR-ACME1",
+          "period": "2026-03",
+          "start_date": "2026-03-01",
+          "end_date": "2026-03-28",
+          "previous_index": 113557,
+          "current_index": 114627,
+          "consumed": 1070,
+          "expected": 1100,
+          "peak_demand_kw": 430,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-ACME1-2026-04",
+          "meter_id": "MTR-ACME1",
+          "period": "2026-04",
+          "start_date": "2026-04-01",
+          "end_date": "2026-04-28",
+          "previous_index": 114627,
+          "current_index": 115677,
+          "consumed": 1050,
+          "expected": 1100,
+          "peak_demand_kw": 420,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-ACME1-2026-05",
+          "meter_id": "MTR-ACME1",
+          "period": "2026-05",
+          "start_date": "2026-05-01",
+          "end_date": "2026-05-28",
+          "previous_index": 115677,
+          "current_index": 116707,
+          "consumed": 1030,
+          "expected": 1100,
+          "peak_demand_kw": 410,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-ACME1-2026-06",
+          "meter_id": "MTR-ACME1",
+          "period": "2026-06",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-28",
+          "previous_index": 116707,
+          "current_index": 117717,
+          "consumed": 1010,
+          "expected": 1100,
+          "peak_demand_kw": 405,
+          "read_status": "actual",
+          "observations": []
+        }
+      ],
+      "rollup_monthly": [
+        {
+          "period": "2025-12",
+          "consumed": 1120,
+          "reliable": true
+        },
+        {
+          "period": "2026-01",
+          "consumed": 1100,
+          "reliable": true
+        },
+        {
+          "period": "2026-02",
+          "consumed": 1080,
+          "reliable": true
+        },
+        {
+          "period": "2026-03",
+          "consumed": 1070,
+          "reliable": true
+        },
+        {
+          "period": "2026-04",
+          "consumed": 1050,
+          "reliable": true
+        },
+        {
+          "period": "2026-05",
+          "consumed": 1030,
+          "reliable": true
+        },
+        {
+          "period": "2026-06",
+          "consumed": 1010,
+          "reliable": true
+        }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 0,
+      "avg_payment_delay_days": 7,
+      "service_credits_owed": 0,
+      "invoices": [
+        {
+          "invoice_id": "INV-ACME-2026-04",
+          "issue_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "amount": 55700,
+          "status": "paid",
+          "paid_date": "2026-05-01",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-ACME1-2026-04"
+          ]
+        },
+        {
+          "invoice_id": "INV-ACME-2026-05",
+          "issue_date": "2026-05-05",
+          "due_date": "2026-06-04",
+          "amount": 54600,
+          "status": "paid",
+          "paid_date": "2026-06-01",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-ACME1-2026-05"
+          ]
+        },
+        {
+          "invoice_id": "INV-ACME-2026-06",
+          "issue_date": "2026-06-05",
+          "due_date": "2026-07-05",
+          "amount": 53500,
+          "status": "paid",
+          "paid_date": "2026-06-17",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-ACME1-2026-06"
+          ]
+        }
+      ],
+      "disputes": []
+    },
+    "support": {
+      "csat_last": 4.5,
+      "csat_trend": "up",
+      "tickets": [
+        {
+          "ticket_id": "TK-ACME-5001",
+          "subject": "Consulta de factura mensual",
+          "category": "billing",
+          "channel": "email",
+          "severity": "low",
+          "status": "resolved",
+          "opened_date": "2026-05-10",
+          "resolved_date": "2026-05-11",
+          "sla_target_hours": 48,
+          "sla_actual_hours": 20,
+          "sla_breached": false,
+          "related_to": []
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "event_id": "EVT-ACME-001",
+      "timestamp": "2018-09-01T00:00:00Z",
+      "type": "customer.enrolled",
+      "title": "Cliente dado de alta",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "provisioning_system",
+      "actor": "system",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "account",
+          "id": "ACME-512"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-ACME-002",
+      "timestamp": "2026-06-11T00:00:00Z",
+      "type": "contract.renewed",
+      "title": "Contrato renovado (CTR-ACME-2027)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "Alex Brown",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-ACME-2027"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-ACME-090",
+      "timestamp": "2027-03-13T00:00:00Z",
+      "type": "contract.notice_deadline",
+      "title": "Fecha límite de aviso de renovación (90d)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "scheduled",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-ACME-2027"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    },
+    {
+      "event_id": "EVT-ACME-091",
+      "timestamp": "2027-06-11T00:00:00Z",
+      "type": "contract.renewal_due",
+      "title": "Vencimiento de contrato / renovación",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "due",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-ACME-2027"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    }
+  ]
+}

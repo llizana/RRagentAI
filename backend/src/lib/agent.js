@@ -1,4 +1,5 @@
 import { getClient, getModel, jsonModeEnabled } from "./providers.js";
+import { addUsage } from "./usage.js";
 import { getHistory, getContract, getPoliciesText, saveFindings } from "./dataStore.js";
 import { assess } from "./analysis.js";
 
@@ -91,7 +92,7 @@ function buildUserPrompt(history, contract, policiesText) {
  * persists them to disk. Falls back to heuristic-only findings if the model
  * call fails for a reason other than a missing key.
  */
-export async function analyzeCustomer(id) {
+export async function analyzeCustomer(id, lang = "es") {
   const history = getHistory(id);
   if (!history) throw new Error(`Unknown customer: ${id}`);
 
@@ -101,8 +102,9 @@ export async function analyzeCustomer(id) {
 
   const client = getClient();
   const model = getModel();
+  const langDirective = `\n\nLanguage: write ALL natural-language fields (summary, root_cause.*, contract_review.*, policy_review.*, recommendations.*) in ${lang === "en" ? "English" : "Spanish"}. Keep JSON keys, clause ids and policy ids unchanged.`;
   const messages = [
-    { role: "system", content: AGENT_SYSTEM_PROMPT },
+    { role: "system", content: AGENT_SYSTEM_PROMPT + langDirective },
     { role: "user", content: buildUserPrompt(history, contract, policiesText) },
   ];
 
@@ -121,6 +123,7 @@ export async function analyzeCustomer(id) {
       throw err;
     }
   }
+  addUsage(model, completion?.usage);
 
   const raw = completion.choices[0]?.message?.content ?? "{}";
   const findings = parseJson(raw);

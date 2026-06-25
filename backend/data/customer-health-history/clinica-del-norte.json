@@ -1,0 +1,467 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "CLIN-549",
+  "customer_name": "Clinica del Norte",
+  "customer_profile": {
+    "segment": "Public Sector",
+    "account_tier": "Tier-1",
+    "customer_since": "2018-04-01",
+    "account_manager": "Alex Brown"
+  },
+  "current_contract": {
+    "contract_id": "CTR-CLIN-2026",
+    "product": "Dual Fuel",
+    "rate_plan": "Fixed 12M",
+    "start_date": "2025-12-18",
+    "end_date": "2026-12-18",
+    "annual_value": 1279000
+  },
+  "contract_history": [
+    {
+      "contract_id": "CTR-CLIN-2025",
+      "start_date": "2024-12-18",
+      "end_date": "2025-12-18",
+      "annual_value": 1215000,
+      "term_months": 12
+    },
+    {
+      "contract_id": "CTR-CLIN-2026",
+      "start_date": "2025-12-18",
+      "end_date": "2026-12-18",
+      "annual_value": 1279000,
+      "term_months": 12
+    }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2026-12-18",
+      "days_to_renewal": 183,
+      "auto_renew": false,
+      "notice_period_days": 90,
+      "service_points": [
+        {
+          "service_point_id": "SP-CLIN1",
+          "address": "Sucursal Sur - Public Sector",
+          "meters": [
+            {
+              "meter_id": "MTR-CLIN1",
+              "type": "electricity",
+              "unit": "MWh",
+              "role": "main"
+            }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "MWh",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 1020,
+      "readings": [
+        {
+          "reading_id": "RD-MTR-CLIN1-2025-12",
+          "meter_id": "MTR-CLIN1",
+          "period": "2025-12",
+          "start_date": "2025-12-01",
+          "end_date": "2025-12-28",
+          "previous_index": 47545,
+          "current_index": 48585,
+          "consumed": 1040,
+          "expected": 1020,
+          "peak_demand_kw": 415,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-CLIN1-2026-01",
+          "meter_id": "MTR-CLIN1",
+          "period": "2026-01",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "previous_index": 48585,
+          "current_index": 49565,
+          "consumed": 980,
+          "expected": 1020,
+          "peak_demand_kw": 390,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-CLIN1-2026-02",
+          "meter_id": "MTR-CLIN1",
+          "period": "2026-02",
+          "start_date": "2026-02-01",
+          "end_date": "2026-02-28",
+          "previous_index": 49565,
+          "current_index": 50495,
+          "consumed": 930,
+          "expected": 1020,
+          "peak_demand_kw": 370,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-CLIN1-2026-03",
+          "meter_id": "MTR-CLIN1",
+          "period": "2026-03",
+          "start_date": "2026-03-01",
+          "end_date": "2026-03-28",
+          "previous_index": 50495,
+          "current_index": 51365,
+          "consumed": 870,
+          "expected": 1020,
+          "peak_demand_kw": 350,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-CLIN1-2026-04",
+          "meter_id": "MTR-CLIN1",
+          "period": "2026-04",
+          "start_date": "2026-04-01",
+          "end_date": "2026-04-28",
+          "previous_index": 51365,
+          "current_index": 52175,
+          "consumed": 810,
+          "expected": 1020,
+          "peak_demand_kw": 325,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-CLIN1-2026-05",
+          "meter_id": "MTR-CLIN1",
+          "period": "2026-05",
+          "start_date": "2026-05-01",
+          "end_date": "2026-05-28",
+          "previous_index": 52175,
+          "current_index": 52935,
+          "consumed": 760,
+          "expected": 1020,
+          "peak_demand_kw": 305,
+          "read_status": "estimated",
+          "observations": [
+            "Medidor con avería, lectura estimada"
+          ]
+        },
+        {
+          "reading_id": "RD-MTR-CLIN1-2026-06",
+          "meter_id": "MTR-CLIN1",
+          "period": "2026-06",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-28",
+          "previous_index": 52935,
+          "current_index": 52935,
+          "consumed": null,
+          "expected": 1020,
+          "peak_demand_kw": 280,
+          "read_status": "no_read",
+          "observations": [
+            "Sin acceso al medidor"
+          ]
+        }
+      ],
+      "rollup_monthly": [
+        {
+          "period": "2025-12",
+          "consumed": 1040,
+          "reliable": true
+        },
+        {
+          "period": "2026-01",
+          "consumed": 980,
+          "reliable": true
+        },
+        {
+          "period": "2026-02",
+          "consumed": 930,
+          "reliable": true
+        },
+        {
+          "period": "2026-03",
+          "consumed": 870,
+          "reliable": true
+        },
+        {
+          "period": "2026-04",
+          "consumed": 810,
+          "reliable": true
+        },
+        {
+          "period": "2026-05",
+          "consumed": 760,
+          "reliable": false
+        },
+        {
+          "period": "2026-06",
+          "consumed": null,
+          "reliable": false
+        }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 111000,
+      "avg_payment_delay_days": 34,
+      "service_credits_owed": 6000,
+      "invoices": [
+        {
+          "invoice_id": "INV-CLIN-2026-04",
+          "issue_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "amount": 55100,
+          "status": "paid",
+          "paid_date": "2026-04-23",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-CLIN1-2026-04"
+          ]
+        },
+        {
+          "invoice_id": "INV-CLIN-2026-05",
+          "issue_date": "2026-05-05",
+          "due_date": "2026-06-04",
+          "amount": 51700,
+          "status": "paid",
+          "paid_date": "2026-05-22",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-CLIN1-2026-05"
+          ]
+        },
+        {
+          "invoice_id": "INV-CLIN-2026-06",
+          "issue_date": "2026-06-05",
+          "due_date": "2026-07-05",
+          "amount": 69400,
+          "status": "overdue",
+          "paid_date": null,
+          "days_overdue": 51,
+          "reading_refs": [
+            "RD-MTR-CLIN1-2026-06"
+          ]
+        }
+      ],
+      "disputes": [
+        {
+          "dispute_id": "DSP-CLIN-001",
+          "invoice_id": "INV-CLIN-2026-06",
+          "amount": 41600,
+          "reason": "Cargo por demanda en pico cuestionado",
+          "charge_type": "demand_charge",
+          "status": "open"
+        }
+      ]
+    },
+    "support": {
+      "csat_last": 2.6,
+      "csat_trend": "down",
+      "tickets": [
+        {
+          "ticket_id": "TK-CLIN-9001",
+          "subject": "Corte de suministro intermitente",
+          "category": "outage",
+          "channel": "phone",
+          "severity": "critical",
+          "status": "open",
+          "opened_date": "2026-05-12",
+          "resolved_date": null,
+          "sla_target_hours": 4,
+          "sla_actual_hours": 36,
+          "sla_breached": true,
+          "related_to": [
+            {
+              "type": "service_point",
+              "id": "SP-CLIN1"
+            }
+          ]
+        },
+        {
+          "ticket_id": "TK-CLIN-9002",
+          "subject": "Disputa de factura sin resolver",
+          "category": "billing",
+          "channel": "email",
+          "severity": "critical",
+          "status": "open",
+          "opened_date": "2026-06-03",
+          "resolved_date": null,
+          "sla_target_hours": 48,
+          "sla_actual_hours": 120,
+          "sla_breached": true,
+          "related_to": [
+            {
+              "type": "invoice",
+              "id": "INV-CLIN-2026-06"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "event_id": "EVT-CLIN-001",
+      "timestamp": "2018-04-01T00:00:00Z",
+      "type": "customer.enrolled",
+      "title": "Cliente dado de alta",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "provisioning_system",
+      "actor": "system",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "account",
+          "id": "CLIN-549"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-CLIN-002",
+      "timestamp": "2025-12-18T00:00:00Z",
+      "type": "contract.renewed",
+      "title": "Contrato renovado (CTR-CLIN-2026)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "Alex Brown",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-CLIN-2026"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-CLIN-010",
+      "timestamp": "2026-03-15T00:00:00Z",
+      "type": "consumption.decline_detected",
+      "title": "Caída de consumo detectada",
+      "domain": "Consumption",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "metering",
+      "actor": "system",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "meter",
+          "id": "MTR-CLIN1"
+        }
+      ],
+      "tags": [
+        "risk"
+      ]
+    },
+    {
+      "event_id": "EVT-CLIN-011",
+      "timestamp": "2026-05-20T00:00:00Z",
+      "type": "meter.fault_reported",
+      "title": "Falla de medidor reportada",
+      "domain": "Consumption",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "field_ops",
+      "actor": "technician",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "meter",
+          "id": "MTR-CLIN1"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-CLIN-012",
+      "timestamp": "2026-06-05T00:00:00Z",
+      "type": "billing.dispute_opened",
+      "title": "Disputa de factura abierta",
+      "domain": "Billing",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "billing_system",
+      "actor": "customer",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "invoice",
+          "id": "INV-CLIN-2026-06"
+        }
+      ],
+      "tags": [
+        "dispute"
+      ]
+    },
+    {
+      "event_id": "EVT-CLIN-013",
+      "timestamp": "2026-06-03T00:00:00Z",
+      "type": "support.critical_ticket",
+      "title": "Ticket crítico abierto (avería)",
+      "domain": "Support",
+      "severity": "critical",
+      "impact": "negative",
+      "source": "support_desk",
+      "actor": "customer",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "ticket",
+          "id": "TK-CLIN-9001"
+        }
+      ],
+      "tags": [
+        "sla"
+      ]
+    },
+    {
+      "event_id": "EVT-CLIN-090",
+      "timestamp": "2026-09-19T00:00:00Z",
+      "type": "contract.notice_deadline",
+      "title": "Fecha límite de aviso de renovación (90d)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "scheduled",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-CLIN-2026"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    },
+    {
+      "event_id": "EVT-CLIN-091",
+      "timestamp": "2026-12-18T00:00:00Z",
+      "type": "contract.renewal_due",
+      "title": "Vencimiento de contrato / renovación",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "due",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-CLIN-2026"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    }
+  ]
+}

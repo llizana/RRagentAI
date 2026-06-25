@@ -1,0 +1,348 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "MELO-278",
+  "customer_name": "Melodi Store",
+  "customer_profile": {
+    "segment": "Industrial",
+    "account_tier": "Tier-3",
+    "customer_since": "2020-07-01",
+    "account_manager": "Alex Brown"
+  },
+  "current_contract": {
+    "contract_id": "CTR-MELO-2027",
+    "product": "Electricity Supply",
+    "rate_plan": "Indexed Wholesale",
+    "start_date": "2026-10-09",
+    "end_date": "2027-10-09",
+    "annual_value": 1651000
+  },
+  "contract_history": [
+    {
+      "contract_id": "CTR-MELO-2026",
+      "start_date": "2025-10-09",
+      "end_date": "2026-10-09",
+      "annual_value": 1568000,
+      "term_months": 12
+    },
+    {
+      "contract_id": "CTR-MELO-2027",
+      "start_date": "2026-10-09",
+      "end_date": "2027-10-09",
+      "annual_value": 1651000,
+      "term_months": 12
+    }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2027-10-09",
+      "days_to_renewal": 478,
+      "auto_renew": true,
+      "notice_period_days": 90,
+      "service_points": [
+        {
+          "service_point_id": "SP-MELO1",
+          "address": "Almacén Central - Industrial",
+          "meters": [
+            {
+              "meter_id": "MTR-MELO1",
+              "type": "electricity",
+              "unit": "MWh",
+              "role": "main"
+            }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "MWh",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 1120,
+      "readings": [
+        {
+          "reading_id": "RD-MTR-MELO1-2025-12",
+          "meter_id": "MTR-MELO1",
+          "period": "2025-12",
+          "start_date": "2025-12-01",
+          "end_date": "2025-12-28",
+          "previous_index": 96118,
+          "current_index": 97258,
+          "consumed": 1140,
+          "expected": 1120,
+          "peak_demand_kw": 455,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MELO1-2026-01",
+          "meter_id": "MTR-MELO1",
+          "period": "2026-01",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "previous_index": 97258,
+          "current_index": 98388,
+          "consumed": 1130,
+          "expected": 1120,
+          "peak_demand_kw": 450,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MELO1-2026-02",
+          "meter_id": "MTR-MELO1",
+          "period": "2026-02",
+          "start_date": "2026-02-01",
+          "end_date": "2026-02-28",
+          "previous_index": 98388,
+          "current_index": 99508,
+          "consumed": 1120,
+          "expected": 1120,
+          "peak_demand_kw": 450,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MELO1-2026-03",
+          "meter_id": "MTR-MELO1",
+          "period": "2026-03",
+          "start_date": "2026-03-01",
+          "end_date": "2026-03-28",
+          "previous_index": 99508,
+          "current_index": 100628,
+          "consumed": 1120,
+          "expected": 1120,
+          "peak_demand_kw": 450,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MELO1-2026-04",
+          "meter_id": "MTR-MELO1",
+          "period": "2026-04",
+          "start_date": "2026-04-01",
+          "end_date": "2026-04-28",
+          "previous_index": 100628,
+          "current_index": 101738,
+          "consumed": 1110,
+          "expected": 1120,
+          "peak_demand_kw": 445,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MELO1-2026-05",
+          "meter_id": "MTR-MELO1",
+          "period": "2026-05",
+          "start_date": "2026-05-01",
+          "end_date": "2026-05-28",
+          "previous_index": 101738,
+          "current_index": 102838,
+          "consumed": 1100,
+          "expected": 1120,
+          "peak_demand_kw": 440,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MELO1-2026-06",
+          "meter_id": "MTR-MELO1",
+          "period": "2026-06",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-28",
+          "previous_index": 102838,
+          "current_index": 103928,
+          "consumed": 1090,
+          "expected": 1120,
+          "peak_demand_kw": 435,
+          "read_status": "actual",
+          "observations": []
+        }
+      ],
+      "rollup_monthly": [
+        {
+          "period": "2025-12",
+          "consumed": 1140,
+          "reliable": true
+        },
+        {
+          "period": "2026-01",
+          "consumed": 1130,
+          "reliable": true
+        },
+        {
+          "period": "2026-02",
+          "consumed": 1120,
+          "reliable": true
+        },
+        {
+          "period": "2026-03",
+          "consumed": 1120,
+          "reliable": true
+        },
+        {
+          "period": "2026-04",
+          "consumed": 1110,
+          "reliable": true
+        },
+        {
+          "period": "2026-05",
+          "consumed": 1100,
+          "reliable": true
+        },
+        {
+          "period": "2026-06",
+          "consumed": 1090,
+          "reliable": true
+        }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 0,
+      "avg_payment_delay_days": 6,
+      "service_credits_owed": 0,
+      "invoices": [
+        {
+          "invoice_id": "INV-MELO-2026-04",
+          "issue_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "amount": 85500,
+          "status": "paid",
+          "paid_date": "2026-04-25",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-MELO1-2026-04"
+          ]
+        },
+        {
+          "invoice_id": "INV-MELO-2026-05",
+          "issue_date": "2026-05-05",
+          "due_date": "2026-06-04",
+          "amount": 84700,
+          "status": "paid",
+          "paid_date": "2026-05-26",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-MELO1-2026-05"
+          ]
+        },
+        {
+          "invoice_id": "INV-MELO-2026-06",
+          "issue_date": "2026-06-05",
+          "due_date": "2026-07-05",
+          "amount": 83900,
+          "status": "paid",
+          "paid_date": "2026-06-26",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-MELO1-2026-06"
+          ]
+        }
+      ],
+      "disputes": []
+    },
+    "support": {
+      "csat_last": 4.3,
+      "csat_trend": "up",
+      "tickets": [
+        {
+          "ticket_id": "TK-MELO-5001",
+          "subject": "Consulta de factura mensual",
+          "category": "billing",
+          "channel": "email",
+          "severity": "low",
+          "status": "resolved",
+          "opened_date": "2026-05-10",
+          "resolved_date": "2026-05-11",
+          "sla_target_hours": 48,
+          "sla_actual_hours": 20,
+          "sla_breached": false,
+          "related_to": []
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "event_id": "EVT-MELO-001",
+      "timestamp": "2020-07-01T00:00:00Z",
+      "type": "customer.enrolled",
+      "title": "Cliente dado de alta",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "provisioning_system",
+      "actor": "system",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "account",
+          "id": "MELO-278"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-MELO-002",
+      "timestamp": "2026-10-09T00:00:00Z",
+      "type": "contract.renewed",
+      "title": "Contrato renovado (CTR-MELO-2027)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "Alex Brown",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-MELO-2027"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-MELO-090",
+      "timestamp": "2027-07-11T00:00:00Z",
+      "type": "contract.notice_deadline",
+      "title": "Fecha límite de aviso de renovación (90d)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "scheduled",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-MELO-2027"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    },
+    {
+      "event_id": "EVT-MELO-091",
+      "timestamp": "2027-10-09T00:00:00Z",
+      "type": "contract.renewal_due",
+      "title": "Vencimiento de contrato / renovación",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "due",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-MELO-2027"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,467 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "MEDI-121",
+  "customer_name": "MedinaCar",
+  "customer_profile": {
+    "segment": "Logistics",
+    "account_tier": "Tier-3",
+    "customer_since": "2021-04-01",
+    "account_manager": "David Chen"
+  },
+  "current_contract": {
+    "contract_id": "CTR-MEDI-2026",
+    "product": "Gas Supply",
+    "rate_plan": "Indexed Wholesale",
+    "start_date": "2025-12-23",
+    "end_date": "2026-12-23",
+    "annual_value": 626000
+  },
+  "contract_history": [
+    {
+      "contract_id": "CTR-MEDI-2025",
+      "start_date": "2024-12-23",
+      "end_date": "2025-12-23",
+      "annual_value": 595000,
+      "term_months": 12
+    },
+    {
+      "contract_id": "CTR-MEDI-2026",
+      "start_date": "2025-12-23",
+      "end_date": "2026-12-23",
+      "annual_value": 626000,
+      "term_months": 12
+    }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2026-12-23",
+      "days_to_renewal": 188,
+      "auto_renew": false,
+      "notice_period_days": 90,
+      "service_points": [
+        {
+          "service_point_id": "SP-MEDI1",
+          "address": "Almacén Central - Logistics",
+          "meters": [
+            {
+              "meter_id": "MTR-MEDI1",
+              "type": "gas",
+              "unit": "m3",
+              "role": "main"
+            }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "m3",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 630,
+      "readings": [
+        {
+          "reading_id": "RD-MTR-MEDI1-2025-12",
+          "meter_id": "MTR-MEDI1",
+          "period": "2025-12",
+          "start_date": "2025-12-01",
+          "end_date": "2025-12-28",
+          "previous_index": 43508,
+          "current_index": 44148,
+          "consumed": 640,
+          "expected": 630,
+          "peak_demand_kw": 255,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MEDI1-2026-01",
+          "meter_id": "MTR-MEDI1",
+          "period": "2026-01",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "previous_index": 44148,
+          "current_index": 44748,
+          "consumed": 600,
+          "expected": 630,
+          "peak_demand_kw": 240,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MEDI1-2026-02",
+          "meter_id": "MTR-MEDI1",
+          "period": "2026-02",
+          "start_date": "2026-02-01",
+          "end_date": "2026-02-28",
+          "previous_index": 44748,
+          "current_index": 45298,
+          "consumed": 550,
+          "expected": 630,
+          "peak_demand_kw": 220,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MEDI1-2026-03",
+          "meter_id": "MTR-MEDI1",
+          "period": "2026-03",
+          "start_date": "2026-03-01",
+          "end_date": "2026-03-28",
+          "previous_index": 45298,
+          "current_index": 45808,
+          "consumed": 510,
+          "expected": 630,
+          "peak_demand_kw": 205,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MEDI1-2026-04",
+          "meter_id": "MTR-MEDI1",
+          "period": "2026-04",
+          "start_date": "2026-04-01",
+          "end_date": "2026-04-28",
+          "previous_index": 45808,
+          "current_index": 46278,
+          "consumed": 470,
+          "expected": 630,
+          "peak_demand_kw": 190,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-MEDI1-2026-05",
+          "meter_id": "MTR-MEDI1",
+          "period": "2026-05",
+          "start_date": "2026-05-01",
+          "end_date": "2026-05-28",
+          "previous_index": 46278,
+          "current_index": 46698,
+          "consumed": 420,
+          "expected": 630,
+          "peak_demand_kw": 170,
+          "read_status": "estimated",
+          "observations": [
+            "Medidor con avería, lectura estimada"
+          ]
+        },
+        {
+          "reading_id": "RD-MTR-MEDI1-2026-06",
+          "meter_id": "MTR-MEDI1",
+          "period": "2026-06",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-28",
+          "previous_index": 46698,
+          "current_index": 46698,
+          "consumed": null,
+          "expected": 630,
+          "peak_demand_kw": 155,
+          "read_status": "no_read",
+          "observations": [
+            "Sin acceso al medidor"
+          ]
+        }
+      ],
+      "rollup_monthly": [
+        {
+          "period": "2025-12",
+          "consumed": 640,
+          "reliable": true
+        },
+        {
+          "period": "2026-01",
+          "consumed": 600,
+          "reliable": true
+        },
+        {
+          "period": "2026-02",
+          "consumed": 550,
+          "reliable": true
+        },
+        {
+          "period": "2026-03",
+          "consumed": 510,
+          "reliable": true
+        },
+        {
+          "period": "2026-04",
+          "consumed": 470,
+          "reliable": true
+        },
+        {
+          "period": "2026-05",
+          "consumed": 420,
+          "reliable": false
+        },
+        {
+          "period": "2026-06",
+          "consumed": null,
+          "reliable": false
+        }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 67500,
+      "avg_payment_delay_days": 45,
+      "service_credits_owed": 8500,
+      "invoices": [
+        {
+          "invoice_id": "INV-MEDI-2026-04",
+          "issue_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "amount": 31500,
+          "status": "paid",
+          "paid_date": "2026-04-29",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-MEDI1-2026-04"
+          ]
+        },
+        {
+          "invoice_id": "INV-MEDI-2026-05",
+          "issue_date": "2026-05-05",
+          "due_date": "2026-06-04",
+          "amount": 28100,
+          "status": "paid",
+          "paid_date": "2026-05-25",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-MEDI1-2026-05"
+          ]
+        },
+        {
+          "invoice_id": "INV-MEDI-2026-06",
+          "issue_date": "2026-06-05",
+          "due_date": "2026-07-05",
+          "amount": 42200,
+          "status": "overdue",
+          "paid_date": null,
+          "days_overdue": 52,
+          "reading_refs": [
+            "RD-MTR-MEDI1-2026-06"
+          ]
+        }
+      ],
+      "disputes": [
+        {
+          "dispute_id": "DSP-MEDI-001",
+          "invoice_id": "INV-MEDI-2026-06",
+          "amount": 25300,
+          "reason": "Cargo por demanda en pico cuestionado",
+          "charge_type": "demand_charge",
+          "status": "open"
+        }
+      ]
+    },
+    "support": {
+      "csat_last": 2.9,
+      "csat_trend": "down",
+      "tickets": [
+        {
+          "ticket_id": "TK-MEDI-9001",
+          "subject": "Corte de suministro intermitente",
+          "category": "outage",
+          "channel": "phone",
+          "severity": "critical",
+          "status": "open",
+          "opened_date": "2026-05-12",
+          "resolved_date": null,
+          "sla_target_hours": 4,
+          "sla_actual_hours": 36,
+          "sla_breached": true,
+          "related_to": [
+            {
+              "type": "service_point",
+              "id": "SP-MEDI1"
+            }
+          ]
+        },
+        {
+          "ticket_id": "TK-MEDI-9002",
+          "subject": "Disputa de factura sin resolver",
+          "category": "billing",
+          "channel": "email",
+          "severity": "critical",
+          "status": "open",
+          "opened_date": "2026-06-03",
+          "resolved_date": null,
+          "sla_target_hours": 48,
+          "sla_actual_hours": 120,
+          "sla_breached": true,
+          "related_to": [
+            {
+              "type": "invoice",
+              "id": "INV-MEDI-2026-06"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "event_id": "EVT-MEDI-001",
+      "timestamp": "2021-04-01T00:00:00Z",
+      "type": "customer.enrolled",
+      "title": "Cliente dado de alta",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "provisioning_system",
+      "actor": "system",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "account",
+          "id": "MEDI-121"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-MEDI-002",
+      "timestamp": "2025-12-23T00:00:00Z",
+      "type": "contract.renewed",
+      "title": "Contrato renovado (CTR-MEDI-2026)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "David Chen",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-MEDI-2026"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-MEDI-010",
+      "timestamp": "2026-03-15T00:00:00Z",
+      "type": "consumption.decline_detected",
+      "title": "Caída de consumo detectada",
+      "domain": "Consumption",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "metering",
+      "actor": "system",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "meter",
+          "id": "MTR-MEDI1"
+        }
+      ],
+      "tags": [
+        "risk"
+      ]
+    },
+    {
+      "event_id": "EVT-MEDI-011",
+      "timestamp": "2026-05-20T00:00:00Z",
+      "type": "meter.fault_reported",
+      "title": "Falla de medidor reportada",
+      "domain": "Consumption",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "field_ops",
+      "actor": "technician",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "meter",
+          "id": "MTR-MEDI1"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-MEDI-012",
+      "timestamp": "2026-06-05T00:00:00Z",
+      "type": "billing.dispute_opened",
+      "title": "Disputa de factura abierta",
+      "domain": "Billing",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "billing_system",
+      "actor": "customer",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "invoice",
+          "id": "INV-MEDI-2026-06"
+        }
+      ],
+      "tags": [
+        "dispute"
+      ]
+    },
+    {
+      "event_id": "EVT-MEDI-013",
+      "timestamp": "2026-06-03T00:00:00Z",
+      "type": "support.critical_ticket",
+      "title": "Ticket crítico abierto (avería)",
+      "domain": "Support",
+      "severity": "critical",
+      "impact": "negative",
+      "source": "support_desk",
+      "actor": "customer",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "ticket",
+          "id": "TK-MEDI-9001"
+        }
+      ],
+      "tags": [
+        "sla"
+      ]
+    },
+    {
+      "event_id": "EVT-MEDI-090",
+      "timestamp": "2026-09-24T00:00:00Z",
+      "type": "contract.notice_deadline",
+      "title": "Fecha límite de aviso de renovación (90d)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "scheduled",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-MEDI-2026"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    },
+    {
+      "event_id": "EVT-MEDI-091",
+      "timestamp": "2026-12-23T00:00:00Z",
+      "type": "contract.renewal_due",
+      "title": "Vencimiento de contrato / renovación",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "due",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-MEDI-2026"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    }
+  ]
+}

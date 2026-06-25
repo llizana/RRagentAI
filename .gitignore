@@ -2,6 +2,7 @@ node_modules/
 dist/
 build/
 backend/data/findings/
+backend/data/assignments.json
 .env
 .env.local
 *.log
