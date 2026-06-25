@@ -1,4 +1,4 @@
-import { listPrograms } from "../monitoring/programService.js";
+import { listPrograms, getProgram } from "../monitoring/programService.js";
 import { listCustomers, getHistory, saveFindings } from "../dataStore.js";
 import { buildHeuristicFindings } from "../analysis.js";
 import { startExecution, finishExecution, ExecutionStatus } from "./executionHistoryService.js";
@@ -43,6 +43,7 @@ function defaultEvaluateCustomer(customerId) {
 // Dependencias (inyectables). Por defecto se cablean a los módulos existentes.
 const deps = {
   listActivePrograms: () => listPrograms().filter((p) => p.status === "active"),
+  getProgramById: (id) => getProgram(id), // para disparo manual (cualquier estado)
   selectCustomers: (_program) => listCustomers(), // MVP: todos; filtrado por criterios → futuro.
   evaluateCustomer: defaultEvaluateCustomer,
   // Registro de historial (inyectable; por defecto el executionHistoryService).
@@ -54,6 +55,7 @@ const deps = {
 // Estado del scheduler (singleton, como providers.js / dataStore.js).
 const state = {
   timer: null,
+  startedAt: null,      // ISO de arranque del scheduler (null si detenido)
   tickMs: DEFAULT_TICK_MS,
   lastRunAt: new Map(), // programId -> timestamp de última ejecución
   inFlight: new Set(),  // programId actualmente en ejecución (anti-duplicado)
@@ -144,7 +146,8 @@ export function tick() {
 
 /** Ejecuta un programa de inmediato (disparo manual), respetando anti-duplicado. */
 export function runProgramNow(programId) {
-  const program = deps.listActivePrograms().find((p) => p.id === programId);
+  // Disparo manual: ejecuta cualquier programa existente por id (override admin).
+  const program = deps.getProgramById(programId);
   if (!program) return null;
   return executeProgram(program, "manual");
 }
@@ -152,6 +155,7 @@ export function runProgramNow(programId) {
 /** Arranca el loop del scheduler. Idempotente. */
 export function startScheduler() {
   if (state.timer) return false;
+  state.startedAt = new Date(deps.now()).toISOString();
   state.timer = setInterval(tick, state.tickMs);
   if (typeof state.timer.unref === "function") state.timer.unref(); // no impedir el cierre del proceso
   return true;
@@ -162,10 +166,11 @@ export function stopScheduler() {
   if (!state.timer) return false;
   clearInterval(state.timer);
   state.timer = null;
+  state.startedAt = null;
   return true;
 }
 
-/** Estado observable (para wiring/pruebas; la API llega en STORY-03). */
+/** Estado observable (para wiring/pruebas). */
 export function getSchedulerState() {
   return {
     running: isRunning(),
@@ -175,9 +180,31 @@ export function getSchedulerState() {
   };
 }
 
+/**
+ * Estado administrativo del scheduler (para la API): si corre, desde cuándo,
+ * próxima ejecución aproximada (siguiente tick) y número de programas activos.
+ */
+export function getSchedulerStatus() {
+  const running = isRunning();
+  let activePrograms = 0;
+  try {
+    activePrograms = (deps.listActivePrograms() ?? []).length;
+  } catch {
+    activePrograms = 0;
+  }
+  return {
+    running,
+    runningSince: state.startedAt,
+    tickMs: state.tickMs,
+    nextExecution: running ? new Date(deps.now() + state.tickMs).toISOString() : null,
+    activePrograms,
+  };
+}
+
 /** Reinicia el estado interno (solo para pruebas). */
 export function __resetScheduler() {
   stopScheduler();
+  state.startedAt = null;
   state.lastRunAt.clear();
   state.inFlight.clear();
   state.tickMs = DEFAULT_TICK_MS;

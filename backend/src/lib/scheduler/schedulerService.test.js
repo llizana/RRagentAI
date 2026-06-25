@@ -9,6 +9,7 @@ import {
   startScheduler,
   stopScheduler,
   isRunning,
+  getSchedulerStatus,
   __resetScheduler,
 } from "./schedulerService.js";
 
@@ -56,6 +57,7 @@ beforeEach(() => {
     intervalMs: 1000,
     now: () => clock,
     listActivePrograms: () => programs.filter((p) => p.status === "active"),
+    getProgramById: (id) => programs.find((p) => p.id === id) ?? null,
     selectCustomers: () => customers,
     evaluateCustomer: (id) => { evaluated.push(id); return true; },
     ...fakeRecorder(),
@@ -144,8 +146,30 @@ test("runProgramNow executes regardless of schedule with manual trigger", () => 
   assert.equal(evaluated.length, 6);
 });
 
-test("runProgramNow returns null for unknown/inactive program", () => {
+test("runProgramNow returns null only for an unknown program", () => {
   assert.equal(runProgramNow("nope"), null);
+});
+
+test("runProgramNow (manual override) runs an inactive program too", () => {
+  programs = [program({ status: "inactive" })];
+  const res = runProgramNow("p1");
+  assert.ok(res, "executed despite being inactive");
+  assert.equal(res.trigger, "manual");
+  assert.deepEqual(evaluated, ["a", "b", "c"]);
+});
+
+test("getSchedulerStatus reports running state and active program count", () => {
+  let st = getSchedulerStatus();
+  assert.equal(st.running, false);
+  assert.equal(st.runningSince, null);
+  assert.equal(st.nextExecution, null);
+  assert.equal(st.activePrograms, 1);
+  startScheduler();
+  st = getSchedulerStatus();
+  assert.equal(st.running, true);
+  assert.ok(st.runningSince, "runningSince set when started");
+  assert.ok(st.nextExecution, "nextExecution set when running");
+  stopScheduler();
 });
 
 test("each execution is recorded (start + finish) with metrics and status", () => {
