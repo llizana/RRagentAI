@@ -1,6 +1,7 @@
 import { getHistory, saveHealthRecord, getHealthRecord } from "../dataStore.js";
 import { assess } from "../analysis.js";
 import { compareHealth } from "./healthComparisonService.js";
+import { appendTimelineEvent, EvaluationSource } from "./timelineService.js";
 
 /**
  * Customer Health Evaluation Service (EPIC-04 · STORY-01).
@@ -53,16 +54,19 @@ export function buildHealthRecord(history) {
 /**
  * Evalúa la salud de un cliente y persiste su Customer Health Record más
  * reciente, enriquecido con la detección de cambios respecto a la evaluación
- * anterior (tendencia + cambios). Devuelve el record, o null si el cliente no
- * existe.
+ * anterior (tendencia + cambios), y añade un evento inmutable al timeline.
+ * Devuelve el record, o null si el cliente no existe.
  * @param {string} customerId
+ * @param {string} [source]  origen de la evaluación (scheduler/manual/system)
  * @returns {object|null}
  */
-export function evaluateCustomerHealth(customerId) {
+export function evaluateCustomerHealth(customerId, source = EvaluationSource.SYSTEM) {
   const history = getHistory(customerId);
   if (!history) return null;
   const previous = getHealthRecord(customerId); // record anterior (antes de sobrescribir)
   const current = buildHealthRecord(history);
   const comparison = compareHealth(previous, current); // { previousHealthScore, healthScoreDelta, healthTrend, changes }
-  return saveHealthRecord(customerId, { ...current, ...comparison });
+  const record = saveHealthRecord(customerId, { ...current, ...comparison });
+  appendTimelineEvent(customerId, record, source); // STORY-03: timeline append-only
+  return record;
 }

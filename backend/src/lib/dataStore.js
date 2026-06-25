@@ -10,6 +10,7 @@ const CONTRACT_DIR = join(DATA_DIR, "contracts");
 const POLICY_DIR = join(DATA_DIR, "policies");
 const FINDINGS_DIR = join(DATA_DIR, "findings");
 const HEALTH_RECORD_DIR = join(DATA_DIR, "customer-health-records");
+const HEALTH_TIMELINE_DIR = join(DATA_DIR, "customer-health-timeline");
 const ASSIGN_FILE = join(DATA_DIR, "assignments.json");
 
 /** @type {Map<string, object>} keyed by customer id (e.g. "abc-manufacturing") */
@@ -151,4 +152,23 @@ export function getHealthRecord(id) {
   const file = join(HEALTH_RECORD_DIR, `${id}.json`);
   if (!existsSync(file)) return null;
   return JSON.parse(readFileSync(file, "utf-8"));
+}
+
+/** Lee la línea de tiempo de salud de un cliente (orden de inserción), o []. */
+export function getHealthTimeline(id) {
+  const file = join(HEALTH_TIMELINE_DIR, `${id}.json`);
+  if (!existsSync(file)) return [];
+  try {
+    const arr = JSON.parse(readFileSync(file, "utf-8"));
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Persiste la línea de tiempo de salud de un cliente (EPIC-04 · STORY-03). */
+export function saveHealthTimeline(id, events) {
+  if (!existsSync(HEALTH_TIMELINE_DIR)) mkdirSync(HEALTH_TIMELINE_DIR, { recursive: true });
+  writeFileSync(join(HEALTH_TIMELINE_DIR, `${id}.json`), JSON.stringify(events, null, 2));
+  return events;
 }

@@ -3,6 +3,7 @@ dist/
 build/
 backend/data/findings/
 backend/data/customer-health-records/
+backend/data/customer-health-timeline/
 backend/data/assignments.json
 backend/data/monitoring-programs.json
 backend/data/execution-history.json
