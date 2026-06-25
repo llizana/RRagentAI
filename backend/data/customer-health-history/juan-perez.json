@@ -1,0 +1,369 @@
+{
+  "schema_version": "2.0",
+  "as_of": "2026-06-18",
+  "currency": "USD",
+  "customer_id": "JUAN-337",
+  "customer_name": "Juan Perez",
+  "customer_profile": {
+    "segment": "Commercial",
+    "account_tier": "Tier-3",
+    "customer_since": "2018-08-01",
+    "account_manager": "Maria Lopez"
+  },
+  "current_contract": {
+    "contract_id": "CTR-JUAN-2027",
+    "product": "Dual Fuel",
+    "rate_plan": "Fixed 12M",
+    "start_date": "2026-01-14",
+    "end_date": "2027-01-14",
+    "annual_value": 1940000
+  },
+  "contract_history": [
+    {
+      "contract_id": "CTR-JUAN-2026",
+      "start_date": "2025-01-14",
+      "end_date": "2026-01-14",
+      "annual_value": 1843000,
+      "term_months": 12
+    },
+    {
+      "contract_id": "CTR-JUAN-2027",
+      "start_date": "2026-01-14",
+      "end_date": "2027-01-14",
+      "annual_value": 1940000,
+      "term_months": 12
+    }
+  ],
+  "domain_health": {
+    "provisioning": {
+      "renewal_date": "2027-01-14",
+      "days_to_renewal": 210,
+      "auto_renew": false,
+      "notice_period_days": 90,
+      "service_points": [
+        {
+          "service_point_id": "SP-JUAN1",
+          "address": "Nave Industrial 4 - Commercial",
+          "meters": [
+            {
+              "meter_id": "MTR-JUAN1",
+              "type": "electricity",
+              "unit": "MWh",
+              "role": "main"
+            }
+          ]
+        }
+      ]
+    },
+    "consumption": {
+      "unit": "MWh",
+      "billing_cycle": "monthly",
+      "baseline_monthly": 1420,
+      "readings": [
+        {
+          "reading_id": "RD-MTR-JUAN1-2025-12",
+          "meter_id": "MTR-JUAN1",
+          "period": "2025-12",
+          "start_date": "2025-12-01",
+          "end_date": "2025-12-28",
+          "previous_index": 92301,
+          "current_index": 93751,
+          "consumed": 1450,
+          "expected": 1420,
+          "peak_demand_kw": 580,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-JUAN1-2026-01",
+          "meter_id": "MTR-JUAN1",
+          "period": "2026-01",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "previous_index": 93751,
+          "current_index": 95151,
+          "consumed": 1400,
+          "expected": 1420,
+          "peak_demand_kw": 560,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-JUAN1-2026-02",
+          "meter_id": "MTR-JUAN1",
+          "period": "2026-02",
+          "start_date": "2026-02-01",
+          "end_date": "2026-02-28",
+          "previous_index": 95151,
+          "current_index": 96491,
+          "consumed": 1340,
+          "expected": 1420,
+          "peak_demand_kw": 535,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-JUAN1-2026-03",
+          "meter_id": "MTR-JUAN1",
+          "period": "2026-03",
+          "start_date": "2026-03-01",
+          "end_date": "2026-03-28",
+          "previous_index": 96491,
+          "current_index": 97781,
+          "consumed": 1290,
+          "expected": 1420,
+          "peak_demand_kw": 515,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-JUAN1-2026-04",
+          "meter_id": "MTR-JUAN1",
+          "period": "2026-04",
+          "start_date": "2026-04-01",
+          "end_date": "2026-04-28",
+          "previous_index": 97781,
+          "current_index": 99011,
+          "consumed": 1230,
+          "expected": 1420,
+          "peak_demand_kw": 490,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-JUAN1-2026-05",
+          "meter_id": "MTR-JUAN1",
+          "period": "2026-05",
+          "start_date": "2026-05-01",
+          "end_date": "2026-05-28",
+          "previous_index": 99011,
+          "current_index": 100191,
+          "consumed": 1180,
+          "expected": 1420,
+          "peak_demand_kw": 470,
+          "read_status": "actual",
+          "observations": []
+        },
+        {
+          "reading_id": "RD-MTR-JUAN1-2026-06",
+          "meter_id": "MTR-JUAN1",
+          "period": "2026-06",
+          "start_date": "2026-06-01",
+          "end_date": "2026-06-28",
+          "previous_index": 100191,
+          "current_index": 101311,
+          "consumed": 1120,
+          "expected": 1420,
+          "peak_demand_kw": 450,
+          "read_status": "actual",
+          "observations": []
+        }
+      ],
+      "rollup_monthly": [
+        {
+          "period": "2025-12",
+          "consumed": 1450,
+          "reliable": true
+        },
+        {
+          "period": "2026-01",
+          "consumed": 1400,
+          "reliable": true
+        },
+        {
+          "period": "2026-02",
+          "consumed": 1340,
+          "reliable": true
+        },
+        {
+          "period": "2026-03",
+          "consumed": 1290,
+          "reliable": true
+        },
+        {
+          "period": "2026-04",
+          "consumed": 1230,
+          "reliable": true
+        },
+        {
+          "period": "2026-05",
+          "consumed": 1180,
+          "reliable": true
+        },
+        {
+          "period": "2026-06",
+          "consumed": 1120,
+          "reliable": true
+        }
+      ]
+    },
+    "billing": {
+      "currency": "USD",
+      "outstanding_balance": 62700,
+      "avg_payment_delay_days": 13,
+      "service_credits_owed": 0,
+      "invoices": [
+        {
+          "invoice_id": "INV-JUAN-2026-04",
+          "issue_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "amount": 68900,
+          "status": "paid",
+          "paid_date": "2026-04-16",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-JUAN1-2026-04"
+          ]
+        },
+        {
+          "invoice_id": "INV-JUAN-2026-05",
+          "issue_date": "2026-05-05",
+          "due_date": "2026-06-04",
+          "amount": 66100,
+          "status": "paid",
+          "paid_date": "2026-05-17",
+          "days_overdue": 0,
+          "reading_refs": [
+            "RD-MTR-JUAN1-2026-05"
+          ]
+        },
+        {
+          "invoice_id": "INV-JUAN-2026-06",
+          "issue_date": "2026-06-05",
+          "due_date": "2026-07-05",
+          "amount": 62700,
+          "status": "overdue",
+          "paid_date": null,
+          "days_overdue": 36,
+          "reading_refs": [
+            "RD-MTR-JUAN1-2026-06"
+          ]
+        }
+      ],
+      "disputes": []
+    },
+    "support": {
+      "csat_last": 3.3,
+      "csat_trend": "down",
+      "tickets": [
+        {
+          "ticket_id": "TK-JUAN-7001",
+          "subject": "Consulta sobre incremento de tarifa",
+          "category": "billing",
+          "channel": "email",
+          "severity": "medium",
+          "status": "open",
+          "opened_date": "2026-06-08",
+          "resolved_date": null,
+          "sla_target_hours": 48,
+          "sla_actual_hours": 30,
+          "sla_breached": false,
+          "related_to": []
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "event_id": "EVT-JUAN-001",
+      "timestamp": "2018-08-01T00:00:00Z",
+      "type": "customer.enrolled",
+      "title": "Cliente dado de alta",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "provisioning_system",
+      "actor": "system",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "account",
+          "id": "JUAN-337"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-JUAN-002",
+      "timestamp": "2026-01-14T00:00:00Z",
+      "type": "contract.renewed",
+      "title": "Contrato renovado (CTR-JUAN-2027)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "Maria Lopez",
+      "status": "completed",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-JUAN-2027"
+        }
+      ],
+      "tags": []
+    },
+    {
+      "event_id": "EVT-JUAN-010",
+      "timestamp": "2026-03-15T00:00:00Z",
+      "type": "consumption.decline_detected",
+      "title": "Caída de consumo detectada",
+      "domain": "Consumption",
+      "severity": "warning",
+      "impact": "negative",
+      "source": "metering",
+      "actor": "system",
+      "status": "open",
+      "related_to": [
+        {
+          "type": "meter",
+          "id": "MTR-JUAN1"
+        }
+      ],
+      "tags": [
+        "risk"
+      ]
+    },
+    {
+      "event_id": "EVT-JUAN-090",
+      "timestamp": "2026-10-16T00:00:00Z",
+      "type": "contract.notice_deadline",
+      "title": "Fecha límite de aviso de renovación (90d)",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "scheduled",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-JUAN-2027"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    },
+    {
+      "event_id": "EVT-JUAN-091",
+      "timestamp": "2027-01-14T00:00:00Z",
+      "type": "contract.renewal_due",
+      "title": "Vencimiento de contrato / renovación",
+      "domain": "Provisioning",
+      "severity": "info",
+      "impact": "neutral",
+      "source": "crm",
+      "actor": "system",
+      "status": "due",
+      "related_to": [
+        {
+          "type": "contract",
+          "id": "CTR-JUAN-2027"
+        }
+      ],
+      "tags": [
+        "renewal"
+      ]
+    }
+  ]
+}
