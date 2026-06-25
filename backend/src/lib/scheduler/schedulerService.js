@@ -1,0 +1,183 @@
+import { listPrograms } from "../monitoring/programService.js";
+import { listCustomers, getHistory, saveFindings } from "../dataStore.js";
+import { buildHeuristicFindings } from "../analysis.js";
+
+/**
+ * Scheduler Service (EPIC-03 · STORY-01).
+ *
+ * Componente de ORQUESTACIÓN: decide CUÁNDO se ejecutan los Monitoring Programs
+ * activos e invoca el Customer Health Engine existente. Nunca calcula health
+ * score, findings ni recomendaciones — eso es responsabilidad de `analysis.js`.
+ *
+ * Sin persistencia de historial (STORY-02), sin API (STORY-03), sin retry. Los
+ * fallos se aíslan por programa/cliente para no detener la plataforma.
+ *
+ * Las dependencias son inyectables (configureScheduler) para poder probar el
+ * orquestador sin IA ni temporizadores reales, y para cambiar el evaluador (p.
+ * ej. al agente IA) en el futuro sin tocar esta lógica.
+ */
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Frecuencia del programa → intervalo mínimo entre ejecuciones (ms). */
+const FREQUENCY_MS = Object.freeze({
+  hourly: HOUR,
+  daily: DAY,
+  weekly: 7 * DAY,
+  monthly: 30 * DAY,
+});
+
+export const DEFAULT_TICK_MS = MINUTE;
+
+/** Evaluador por defecto: usa el motor determinista y actualiza el registro. */
+function defaultEvaluateCustomer(customerId) {
+  const history = getHistory(customerId);
+  if (!history) return false;
+  saveFindings(customerId, buildHeuristicFindings(history));
+  return true;
+}
+
+// Dependencias (inyectables). Por defecto se cablean a los módulos existentes.
+const deps = {
+  listActivePrograms: () => listPrograms().filter((p) => p.status === "active"),
+  selectCustomers: (_program) => listCustomers(), // MVP: todos; filtrado por criterios → futuro.
+  evaluateCustomer: defaultEvaluateCustomer,
+  now: () => Date.now(),
+};
+
+// Estado del scheduler (singleton, como providers.js / dataStore.js).
+const state = {
+  timer: null,
+  tickMs: DEFAULT_TICK_MS,
+  lastRunAt: new Map(), // programId -> timestamp de última ejecución
+  inFlight: new Set(),  // programId actualmente en ejecución (anti-duplicado)
+};
+
+/** Sobrescribe dependencias/intervalo (DI para pruebas y wiring futuro). */
+export function configureScheduler(overrides = {}) {
+  const { intervalMs, ...depOverrides } = overrides;
+  if (typeof intervalMs === "number") state.tickMs = intervalMs;
+  Object.assign(deps, depOverrides);
+}
+
+export function isRunning() {
+  return state.timer !== null;
+}
+
+/** ¿El programa está listo para ejecutarse según su frecuencia y última corrida? */
+export function isProgramDue(program, now = deps.now()) {
+  if (!program || program.status !== "active") return false;
+  if (state.inFlight.has(program.id)) return false; // ya en ejecución
+  const interval = FREQUENCY_MS[program.evaluationFrequency];
+  if (!interval) return false; // frecuencia desconocida → no ejecutar
+  const last = state.lastRunAt.get(program.id);
+  if (last == null) return true; // nunca ejecutado → listo
+  return now - last >= interval;
+}
+
+/**
+ * Ejecuta un programa: selecciona clientes e invoca el motor por cada uno.
+ * Aísla errores (por programa y por cliente) y previene ejecuciones duplicadas.
+ * @returns {object} resumen de la ejecución (sin persistir; STORY-02).
+ */
+export function executeProgram(program, trigger = "scheduler") {
+  if (state.inFlight.has(program.id)) {
+    return { programId: program.id, skipped: "already-running" };
+  }
+  state.inFlight.add(program.id);
+  const startedAt = deps.now();
+  let evaluated = 0;
+  let updated = 0;
+  let error = null;
+  try {
+    const customers = deps.selectCustomers(program) ?? [];
+    for (const customerId of customers) {
+      evaluated += 1;
+      try {
+        if (deps.evaluateCustomer(customerId)) updated += 1;
+      } catch {
+        // Un cliente que falla no detiene al resto.
+      }
+    }
+  } catch (err) {
+    error = err?.message ?? String(err);
+  } finally {
+    state.lastRunAt.set(program.id, deps.now());
+    state.inFlight.delete(program.id);
+  }
+  return {
+    programId: program.id,
+    programName: program.name,
+    trigger,
+    startedAt,
+    endedAt: deps.now(),
+    customersEvaluated: evaluated,
+    customersUpdated: updated,
+    status: error ? "failed" : "success",
+    error,
+  };
+}
+
+/** Un ciclo del scheduler: ejecuta los programas activos que estén listos. */
+export function tick() {
+  const results = [];
+  let programs;
+  try {
+    programs = deps.listActivePrograms() ?? [];
+  } catch {
+    return results; // un fallo cargando programas no debe tumbar el loop
+  }
+  const now = deps.now();
+  for (const program of programs) {
+    if (!isProgramDue(program, now)) continue;
+    try {
+      results.push(executeProgram(program, "scheduler"));
+    } catch {
+      // El fallo de un programa no detiene a los demás.
+    }
+  }
+  return results;
+}
+
+/** Ejecuta un programa de inmediato (disparo manual), respetando anti-duplicado. */
+export function runProgramNow(programId) {
+  const program = deps.listActivePrograms().find((p) => p.id === programId);
+  if (!program) return null;
+  return executeProgram(program, "manual");
+}
+
+/** Arranca el loop del scheduler. Idempotente. */
+export function startScheduler() {
+  if (state.timer) return false;
+  state.timer = setInterval(tick, state.tickMs);
+  if (typeof state.timer.unref === "function") state.timer.unref(); // no impedir el cierre del proceso
+  return true;
+}
+
+/** Detiene el loop del scheduler. */
+export function stopScheduler() {
+  if (!state.timer) return false;
+  clearInterval(state.timer);
+  state.timer = null;
+  return true;
+}
+
+/** Estado observable (para wiring/pruebas; la API llega en STORY-03). */
+export function getSchedulerState() {
+  return {
+    running: isRunning(),
+    tickMs: state.tickMs,
+    inFlight: [...state.inFlight],
+    lastRunAt: Object.fromEntries(state.lastRunAt),
+  };
+}
+
+/** Reinicia el estado interno (solo para pruebas). */
+export function __resetScheduler() {
+  stopScheduler();
+  state.lastRunAt.clear();
+  state.inFlight.clear();
+  state.tickMs = DEFAULT_TICK_MS;
+}
