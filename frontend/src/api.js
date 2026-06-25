@@ -1,7 +1,12 @@
 export async function request(path, options) {
   const res = await fetch(path, options);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? `Error ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(data.error ?? `Error ${res.status}`);
+    err.status = res.status;
+    err.errors = data.errors; // lista de errores de validación, si la hay
+    throw err;
+  }
   return data;
 }
 

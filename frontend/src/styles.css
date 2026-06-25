@@ -1141,3 +1141,59 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 0.5rem; }
   .opsc-content { padding: 1rem; }
   .opsc-grid { grid-template-columns: 1fr; }
 }
+
+/* Monitoring Programs (EPIC-02 · STORY-04) */
+.mp-toolbar { display: flex; justify-content: flex-end; margin-bottom: 0.8rem; }
+.mp-error { color: #f87171; }
+
+/* Tabla (pantallas anchas) */
+.mp-table { width: 100%; border-collapse: collapse; }
+.mp-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+.mp-table td { padding: 0.6rem; border-bottom: 1px solid var(--border-soft); font-size: 0.86rem; vertical-align: top; }
+.mp-table tr:hover td { background: var(--panel-2); }
+.mp-col-actions { text-align: right; width: 1%; white-space: nowrap; }
+.mp-actions { display: inline-flex; gap: 0.3rem; }
+.mp-actions .icon-btn { width: 30px; height: 28px; }
+.icon-btn.mp-danger:hover { color: #f87171; border-color: #f87171; }
+
+/* Badges de estado (chip autocontenido: legible en claro y oscuro) */
+.mp-badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.mp-badge-draft { background: #1e3a5f; color: #bfdbfe; }
+.mp-badge-active { background: #14532d; color: #bbf7d0; }
+.mp-badge-inactive { background: var(--border); color: var(--text-2); }
+.mp-badge-archived { background: #3f3f46; color: #e4e4e7; }
+
+/* Tarjetas (pantallas estrechas) */
+.mp-table-wrap { display: block; }
+.mp-cards { display: none; grid-template-columns: 1fr; gap: 0.7rem; }
+.mp-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 1rem; }
+.mp-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.mp-card-desc { margin: 0; font-size: 0.85rem; }
+.mp-card-meta { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: 0; }
+.mp-card-meta div { display: flex; flex-direction: column; }
+.mp-card-meta dt { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+.mp-card-meta dd { margin: 0; font-size: 0.85rem; }
+.mp-card-foot { display: flex; justify-content: flex-end; border-top: 1px solid var(--border-soft); padding-top: 0.5rem; }
+
+/* Formulario (modal) */
+.modal.mp-form { width: min(560px, 94vw); max-height: 88vh; overflow-y: auto; text-align: left; }
+.mp-form-errors { list-style: disc; margin: 0 0 0.7rem; padding: 0.5rem 0.7rem 0.5rem 1.7rem; background: color-mix(in srgb, #dc2626 12%, transparent); border: 1px solid color-mix(in srgb, #dc2626 45%, transparent); border-radius: 8px; color: #f87171; font-size: 0.82rem; }
+.mp-form-errors li { margin: 0.1rem 0; }
+.mp-field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.6rem; }
+.mp-field > span { font-size: 0.76rem; color: var(--muted); }
+.mp-field input, .mp-field select, .mp-field textarea,
+.mp-criteria-row input { padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font-family: inherit; font-size: 0.86rem; }
+.mp-field textarea { resize: vertical; }
+.mp-field-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.mp-criteria { margin: 0.3rem 0 0.8rem; }
+.mp-criteria-head { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.4rem; }
+.mp-criteria-head > span { font-size: 0.76rem; color: var(--muted); }
+.mp-criteria-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; margin-bottom: 0.4rem; align-items: center; }
+.ghost-btn.sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+.mp-add-criterion { align-self: flex-start; }
+
+@media (max-width: 720px) {
+  .mp-table-wrap { display: none; }
+  .mp-cards { display: grid; }
+  .mp-field-row { grid-template-columns: 1fr; }
+}
