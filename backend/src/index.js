@@ -8,6 +8,7 @@ import agentRouter from "./routes/agent.js";
 import aiRouter from "./routes/ai.js";
 import providerRouter from "./routes/provider.js";
 import adminRouter from "./routes/admin.js";
+import programsRouter from "./routes/programs.js";
 
 dotenv.config();
 
@@ -29,6 +30,7 @@ app.use("/api/agent", agentRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/provider", providerRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/admin/programs", programsRouter);
 
 app.listen(PORT, () => {
   console.log(`Renewal & Retention Agent backend en http://localhost:${PORT}`);
