@@ -14,14 +14,34 @@ import {
 
 const HOUR = 60 * 60 * 1000;
 
-// Reloj controlable e instrumentación inyectada.
+// Reloj controlable, instrumentación inyectada y grabador de historial falso
+// (mantiene las pruebas sin disco ni IA).
 let clock;
 let programs;
 let customers;
 let evaluated; // ids evaluados (en orden)
+let recorded;  // ejecuciones cerradas (finishExecution)
+let execs;     // estado del grabador falso
 
 function program(over = {}) {
   return { id: "p1", name: "Prog", status: "active", evaluationFrequency: "hourly", selectionCriteria: { x: 1 }, ...over };
+}
+
+function fakeRecorder() {
+  return {
+    startExecution: (meta) => {
+      const id = "e" + (execs.size + 1);
+      const rec = { id, ...meta, status: "running", startTime: "T0", endTime: null, durationMs: null, customersEvaluated: 0, customersUpdated: 0, error: null };
+      execs.set(id, rec);
+      return rec;
+    },
+    finishExecution: (id, data) => {
+      const rec = { ...execs.get(id), ...data, endTime: "T1", durationMs: 5 };
+      execs.set(id, rec);
+      recorded.push(rec);
+      return rec;
+    },
+  };
 }
 
 beforeEach(() => {
@@ -30,12 +50,15 @@ beforeEach(() => {
   programs = [program()];
   customers = ["a", "b", "c"];
   evaluated = [];
+  recorded = [];
+  execs = new Map();
   configureScheduler({
     intervalMs: 1000,
     now: () => clock,
     listActivePrograms: () => programs.filter((p) => p.status === "active"),
     selectCustomers: () => customers,
     evaluateCustomer: (id) => { evaluated.push(id); return true; },
+    ...fakeRecorder(),
   });
 });
 
@@ -68,7 +91,7 @@ test("tick executes due active programs and invokes the engine per customer", ()
   assert.deepEqual(evaluated, ["a", "b", "c"]);
   assert.equal(results[0].customersEvaluated, 3);
   assert.equal(results[0].customersUpdated, 3);
-  assert.equal(results[0].status, "success");
+  assert.equal(results[0].status, "completed");
   assert.equal(results[0].trigger, "scheduler");
 });
 
@@ -103,7 +126,7 @@ test("error isolation: a failing customer does not stop the rest", () => {
   assert.deepEqual(evaluated, ["a", "b", "c"], "continued past the failure");
   assert.equal(res.customersEvaluated, 3);
   assert.equal(res.customersUpdated, 2, "b failed, a and c updated");
-  assert.equal(res.status, "success");
+  assert.equal(res.status, "completed");
 });
 
 test("error isolation: a failing selectCustomers yields a failed result, no throw", () => {
@@ -125,10 +148,15 @@ test("runProgramNow returns null for unknown/inactive program", () => {
   assert.equal(runProgramNow("nope"), null);
 });
 
-test("executeProgram returns a summary with timing fields", () => {
+test("each execution is recorded (start + finish) with metrics and status", () => {
   const res = executeProgram(program(), "manual");
+  assert.equal(recorded.length, 1, "one finished record");
   assert.equal(res.programId, "p1");
   assert.equal(res.programName, "Prog");
-  assert.equal(typeof res.startedAt, "number");
-  assert.equal(typeof res.endedAt, "number");
+  assert.equal(res.trigger, "manual");
+  assert.equal(res.status, "completed");
+  assert.equal(res.startTime, "T0");
+  assert.equal(res.endTime, "T1");
+  assert.equal(typeof res.durationMs, "number");
+  assert.equal(res.customersEvaluated, 3);
 });

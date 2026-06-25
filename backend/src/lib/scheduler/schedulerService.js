@@ -1,6 +1,7 @@
 import { listPrograms } from "../monitoring/programService.js";
 import { listCustomers, getHistory, saveFindings } from "../dataStore.js";
 import { buildHeuristicFindings } from "../analysis.js";
+import { startExecution, finishExecution, ExecutionStatus } from "./executionHistoryService.js";
 
 /**
  * Scheduler Service (EPIC-03 · STORY-01).
@@ -44,6 +45,9 @@ const deps = {
   listActivePrograms: () => listPrograms().filter((p) => p.status === "active"),
   selectCustomers: (_program) => listCustomers(), // MVP: todos; filtrado por criterios → futuro.
   evaluateCustomer: defaultEvaluateCustomer,
+  // Registro de historial (inyectable; por defecto el executionHistoryService).
+  startExecution,
+  finishExecution,
   now: () => Date.now(),
 };
 
@@ -87,7 +91,8 @@ export function executeProgram(program, trigger = "scheduler") {
     return { programId: program.id, skipped: "already-running" };
   }
   state.inFlight.add(program.id);
-  const startedAt = deps.now();
+  // Registra el inicio (estado RUNNING) en el historial de ejecuciones.
+  const execution = deps.startExecution({ programId: program.id, programName: program.name, trigger });
   let evaluated = 0;
   let updated = 0;
   let error = null;
@@ -107,17 +112,13 @@ export function executeProgram(program, trigger = "scheduler") {
     state.lastRunAt.set(program.id, deps.now());
     state.inFlight.delete(program.id);
   }
-  return {
-    programId: program.id,
-    programName: program.name,
-    trigger,
-    startedAt,
-    endedAt: deps.now(),
+  // Cierra la ejecución (COMPLETED/FAILED): fija fin, duración y métricas.
+  return deps.finishExecution(execution.id, {
+    status: error ? ExecutionStatus.FAILED : ExecutionStatus.COMPLETED,
     customersEvaluated: evaluated,
     customersUpdated: updated,
-    status: error ? "failed" : "success",
     error,
-  };
+  });
 }
 
 /** Un ciclo del scheduler: ejecuta los programas activos que estén listos. */

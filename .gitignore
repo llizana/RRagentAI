@@ -4,6 +4,7 @@ build/
 backend/data/findings/
 backend/data/assignments.json
 backend/data/monitoring-programs.json
+backend/data/execution-history.json
 .env
 .env.local
 *.log
