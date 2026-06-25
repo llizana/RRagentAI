@@ -3,6 +3,7 @@ dist/
 build/
 backend/data/findings/
 backend/data/assignments.json
+backend/data/monitoring-programs.json
 .env
 .env.local
 *.log
