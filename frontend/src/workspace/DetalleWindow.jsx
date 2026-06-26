@@ -6,7 +6,7 @@ import { useT } from "../i18n.jsx";
 const PRIMARY = [["Resumen", "tab.summary"], ["Análisis", "tab.analysis"]];
 const PIZARRA = ["consumo", "facturacion", "soporte", "timeline", "provisioning", "analisis", "evidencia"];
 
-export default function DetalleWindow({ id, onOpen }) {
+export default function DetalleWindow({ id, onOpen, assignedTo }) {
   const t = useT();
   const [data, setData] = useState(null);
   const [findings, setFindings] = useState(null);
@@ -51,6 +51,9 @@ export default function DetalleWindow({ id, onOpen }) {
   const slaBreaches = tickets.filter((t) => t.sla_breached).length;
   const meters = (dh.provisioning?.service_points ?? []).flatMap((sp) => sp.meters ?? []).length;
   const openData = (view) => onOpen?.("data", { id, view, title: `${t("panel." + view)} · ${history.customer_name}` }, `data:${view}:${id}`);
+  // Recovery Workspace (EPIC-06): la mejor acción siguiente proviene de las
+  // recomendaciones ya generadas por BUBU (no se recalcula nada).
+  const nextBestAction = findings?.recommendations?.immediate?.[0] ?? findings?.recommendations?.short_term?.[0] ?? null;
 
   return (
     <div className="detw">
@@ -67,6 +70,7 @@ export default function DetalleWindow({ id, onOpen }) {
         </div>
       </div>
       <p className="muted small">{history.customer_profile.segment} · {history.customer_profile.account_tier} · AM {history.customer_profile.account_manager} · {t("detail.at", { date: history.as_of })}</p>
+      <p className="muted small detw-assigned">{t("recovery.assigned")}: <strong>{assignedTo || t("recovery.unassigned")}</strong></p>
 
       {onOpen && (
         <div className="detw-pizarra">
@@ -89,6 +93,10 @@ export default function DetalleWindow({ id, onOpen }) {
       <div className="detw-tabbody">
         {tab === "Resumen" && (
           <div className="ov">
+            <div className="detw-nba">
+              <span className="detw-nba-label">{t("recovery.nba")}</span>
+              <strong>{nextBestAction ?? t("recovery.nba_none")}</strong>
+            </div>
             <div className="ov-cards">
               <div className="card domain clickable" role="button" tabIndex={0} onClick={() => openData("provisioning")} onKeyDown={(e) => e.key === "Enter" && openData("provisioning")}>
                 <h4>{t("panel.provisioning")} <span className="card-go">→</span></h4>
@@ -138,6 +146,11 @@ export default function DetalleWindow({ id, onOpen }) {
                 <TimelineView timeline={history.timeline} asOf={history.as_of} />
               </section>
             </div>
+
+            <section className="card detw-recovery">
+              <h3>{t("recovery.panel")}</h3>
+              <p className="muted small">{t("recovery.panel_soon")}</p>
+            </section>
           </div>
         )}
         {tab === "Análisis" && <AnalisisView findings={findings} />}

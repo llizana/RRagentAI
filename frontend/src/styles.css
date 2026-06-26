@@ -406,6 +406,13 @@
 .detw-risk.crit { color: #f87171; }
 .detw-risk.warn { color: #fbbf24; }
 .detw-risk.ok { color: #34d399; }
+.detw-assigned { margin-top: 0.1rem; }
+
+/* Recovery Workspace (EPIC-06): Next Best Action + Recovery Panel */
+.detw-nba { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.85rem; border: 1px solid var(--accent); border-left-width: 3px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.detw-nba-label { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); font-weight: 700; }
+.detw-nba strong { color: var(--text-bright); font-size: 0.92rem; }
+.detw-recovery { border-style: dashed; }
 
 /* Resumen: vistazo general */
 .ov { display: flex; flex-direction: column; gap: 0.8rem; }

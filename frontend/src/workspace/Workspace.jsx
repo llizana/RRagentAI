@@ -133,7 +133,7 @@ export default function Workspace({ user, onLogout, onOpenAdmin, onOpenOps, avat
     switch (w.type) {
       case "bubu": return <HomeWindow user={user} avatarVariant={avatarVariant} onOpen={open} onPortfolioChange={reloadPortfolio} activeCustomerId={activeCustomerId} />;
       case "clientes": return <ClientesWindow onOpenDetalle={openDetalle} reloadSignal={portfolioVersion} currentUser={user} onClaim={claim} onRelease={release} />;
-      case "detalle": return <DetalleWindow id={w.props.id} onOpen={open} />;
+      case "detalle": return <DetalleWindow id={w.props.id} onOpen={open} assignedTo={customers.find((c) => c.id === w.props.id)?.assigned_to} />;
       case "data": return <DataWindow id={w.props.id} view={w.props.view} />;
       case "config": return <ConfigWindow />;
       default: return null;
