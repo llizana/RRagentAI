@@ -10,6 +10,7 @@ import OperationalWorkQueue from "./pages/BubuOperations/OperationalWorkQueue.js
 import PlatformActivity from "./pages/BubuOperations/PlatformActivity.jsx";
 import PlatformHealth from "./pages/BubuOperations/PlatformHealth.jsx";
 import PlatformConfiguration from "./pages/BubuOperations/PlatformConfiguration.jsx";
+import MonitoringConfiguration from "./pages/BubuOperations/MonitoringConfiguration.jsx";
 import Workspace from "./workspace/Workspace.jsx";
 
 export default function App() {
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="activity" element={<PlatformActivity />} />
         <Route path="platform-health" element={<PlatformHealth />} />
         <Route path="configuration" element={<PlatformConfiguration />} />
+        <Route path="configuration/monitoring" element={<MonitoringConfiguration />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
