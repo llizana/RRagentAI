@@ -11,6 +11,7 @@ import PlatformActivity from "./pages/BubuOperations/PlatformActivity.jsx";
 import PlatformHealth from "./pages/BubuOperations/PlatformHealth.jsx";
 import PlatformConfiguration from "./pages/BubuOperations/PlatformConfiguration.jsx";
 import MonitoringConfiguration from "./pages/BubuOperations/MonitoringConfiguration.jsx";
+import AIConfiguration from "./pages/BubuOperations/AIConfiguration.jsx";
 import Workspace from "./workspace/Workspace.jsx";
 
 export default function App() {
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="platform-health" element={<PlatformHealth />} />
         <Route path="configuration" element={<PlatformConfiguration />} />
         <Route path="configuration/monitoring" element={<MonitoringConfiguration />} />
+        <Route path="configuration/ai" element={<AIConfiguration />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

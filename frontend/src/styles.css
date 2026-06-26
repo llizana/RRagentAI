@@ -604,6 +604,8 @@
 .cfg-errors { margin: 0; padding-left: 1.1rem; color: #dc2626; font-size: 0.82rem; }
 .cfg-back { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0; margin-bottom: 0.6rem; }
 .cfg-back:hover { color: var(--accent); }
+.cfgform-prompt { display: flex; flex-direction: column; gap: 0.3rem; }
+.cfgform-prompt > label { font-size: 0.8rem; color: var(--text-2); font-weight: 600; }
 @media (max-width: 700px) { .cfgform-row { grid-template-columns: 1fr; align-items: start; gap: 0.3rem; } }
 
 /* Resumen: vistazo general */
