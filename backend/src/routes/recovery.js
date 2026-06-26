@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as activities from "../lib/recovery/activityService.js";
 import * as followUps from "../lib/recovery/followUpService.js";
+import * as validations from "../lib/recovery/recoveryValidationService.js";
 
 /**
  * API de Recovery Activities (EPIC-06 · STORY-02). Montada en /api/recovery.
@@ -63,6 +64,27 @@ router.put("/follow-ups/:followUpId", (req, res) => {
 router.delete("/follow-ups/:followUpId", (req, res) => {
   if (!followUps.deleteFollowUp(req.params.followUpId)) return res.status(404).json({ error: "Follow-up not found" });
   res.status(204).end();
+});
+
+// --- Recovery Validation (STORY-04) ---
+
+// GET /api/recovery/:customerId/validation → última validación (o null).
+router.get("/:customerId/validation", (req, res) => {
+  res.json(validations.getValidation(req.params.customerId));
+});
+
+// POST /api/recovery/:customerId/validation → registra una validación (cierre).
+router.post("/:customerId/validation", (req, res) => {
+  try {
+    res.status(201).json(validations.createValidation(req.params.customerId, req.body ?? {}));
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// GET /api/recovery/:customerId/history → historial de validaciones.
+router.get("/:customerId/history", (req, res) => {
+  res.json(validations.listValidations(req.params.customerId));
 });
 
 export default router;

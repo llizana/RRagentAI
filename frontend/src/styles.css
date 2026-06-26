@@ -440,6 +440,17 @@
 .fu-badge-overdue { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #fecaca; background: #7f1d1d; border-radius: 999px; padding: 0.05rem 0.45rem; }
 .ra-status-scheduled { color: var(--accent); }
 
+/* Recovery Validation (EPIC-06 · STORY-04) */
+.rv-latest { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.5rem; }
+.rv-latest p { margin: 0.1rem 0; }
+.rv-history { margin-top: 0.6rem; }
+.rv-outcome { display: inline-block; align-self: flex-start; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 999px; padding: 0.1rem 0.5rem; }
+.rv-outcome-successfully-recovered { background: #14532d; color: #bbf7d0; }
+.rv-outcome-partially-recovered { background: #1e3a5f; color: #bfdbfe; }
+.rv-outcome-monitoring-required { background: var(--border); color: var(--text-2); }
+.rv-outcome-escalated { background: #7c2d12; color: #fed7aa; }
+.rv-outcome-closed-without-resolution { background: #7f1d1d; color: #fecaca; }
+
 /* Resumen: vistazo general */
 .ov { display: flex; flex-direction: column; gap: 0.8rem; }
 .ov-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }

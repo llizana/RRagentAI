@@ -4,6 +4,7 @@ import { TimelineView, AnalisisView, MiniBarChart, periodShort, reliableDecline,
 import { useT } from "../i18n.jsx";
 import RecoveryActivities from "../components/recovery/RecoveryActivities.jsx";
 import FollowUpManagement from "../components/recovery/FollowUpManagement.jsx";
+import RecoveryValidation from "../components/recovery/RecoveryValidation.jsx";
 
 const PRIMARY = [["Resumen", "tab.summary"], ["Análisis", "tab.analysis"]];
 const PIZARRA = ["consumo", "facturacion", "soporte", "timeline", "provisioning", "analisis", "evidencia"];
@@ -151,6 +152,7 @@ export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
 
             <RecoveryActivities customerId={id} user={user} findings={findings} />
             <FollowUpManagement customerId={id} user={user} />
+            <RecoveryValidation customerId={id} user={user} findings={findings} />
           </div>
         )}
         {tab === "Análisis" && <AnalisisView findings={findings} />}

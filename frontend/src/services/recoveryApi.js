@@ -16,3 +16,7 @@ export const getFollowUps = (customerId) => request(`${BASE}/${customerId}/follo
 export const createFollowUp = (customerId, data) => request(`${BASE}/${customerId}/follow-ups`, json("POST", data));
 export const updateFollowUp = (id, patch) => request(`${BASE}/follow-ups/${id}`, json("PUT", patch));
 export const deleteFollowUp = (id) => request(`${BASE}/follow-ups/${id}`, { method: "DELETE" });
+
+export const getValidation = (customerId) => request(`${BASE}/${customerId}/validation`);
+export const createValidation = (customerId, data) => request(`${BASE}/${customerId}/validation`, json("POST", data));
+export const getRecoveryHistory = (customerId) => request(`${BASE}/${customerId}/history`);
