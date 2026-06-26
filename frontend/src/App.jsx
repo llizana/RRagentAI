@@ -9,7 +9,7 @@ import SchedulerConsole from "./pages/BubuOperations/SchedulerConsole.jsx";
 import OperationalWorkQueue from "./pages/BubuOperations/OperationalWorkQueue.jsx";
 import PlatformActivity from "./pages/BubuOperations/PlatformActivity.jsx";
 import PlatformHealth from "./pages/BubuOperations/PlatformHealth.jsx";
-import Configuration from "./pages/BubuOperations/Configuration.jsx";
+import PlatformConfiguration from "./pages/BubuOperations/PlatformConfiguration.jsx";
 import Workspace from "./workspace/Workspace.jsx";
 
 export default function App() {
@@ -65,7 +65,7 @@ export default function App() {
         <Route path="work-queue" element={<OperationalWorkQueue />} />
         <Route path="activity" element={<PlatformActivity />} />
         <Route path="platform-health" element={<PlatformHealth />} />
-        <Route path="configuration" element={<Configuration />} />
+        <Route path="configuration" element={<PlatformConfiguration />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

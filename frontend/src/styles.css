@@ -571,6 +571,41 @@
 .health-section-title { margin: 0 0 0.6rem; font-size: 0.95rem; }
 @media (max-width: 900px) { .health-summary { grid-template-columns: 1fr; } .health-counts { grid-template-columns: repeat(2, 1fr); } }
 
+/* Platform Configuration (EPIC-09) */
+.pcfg-section { display: flex; flex-direction: column; gap: 0.7rem; }
+.pcfg-section-title { margin: 0 0 0.2rem; font-size: 0.95rem; }
+.pcfg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }
+.pcfg-card { display: flex; flex-direction: column; gap: 0.6rem; }
+.pcfg-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pcfg-card-head h4 { margin: 0; font-size: 0.95rem; color: var(--text-bright); }
+.pcfg-card-desc { margin: 0; font-size: 0.84rem; color: var(--text-2); flex: 1; }
+.pcfg-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pcfg-badge { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 999px; padding: 0.12rem 0.5rem; color: #fff; white-space: nowrap; }
+.pcfg-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.9); }
+.pcfg-badge-configured { background: #15803d; }
+.pcfg-badge-requires-review { background: #b45309; }
+.pcfg-badge-incomplete { background: #b91c1c; }
+
+/* Configuration forms (EPIC-09 · STORY-02/03) */
+.cfgform { display: flex; flex-direction: column; gap: 1rem; max-width: 760px; }
+.cfgform fieldset { border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; margin: 0; display: flex; flex-direction: column; gap: 0.7rem; }
+.cfgform legend { padding: 0 0.4rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+.cfgform-row { display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 0.8rem; }
+.cfgform-row > label { font-size: 0.85rem; color: var(--text-2); }
+.cfgform input[type="number"], .cfgform input[type="text"], .cfgform select, .cfgform textarea { padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font-size: 0.85rem; font-family: inherit; width: 100%; }
+.cfgform textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+.cfgform-check { display: flex; align-items: center; gap: 0.5rem; }
+.cfgform-flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.5rem; }
+.cfg-toolbar { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; position: sticky; bottom: 0; padding: 0.7rem 0; background: var(--bg-0); border-top: 1px solid var(--border); }
+.cfg-toolbar .btn-primary { background: var(--accent); color: #04222e; border: none; border-radius: 8px; padding: 0.5rem 0.9rem; font-weight: 700; cursor: pointer; }
+.cfg-toolbar .btn-primary:disabled { opacity: 0.5; cursor: default; }
+.cfg-msg-ok { color: #16a34a; font-size: 0.85rem; }
+.cfg-msg-err { color: #dc2626; font-size: 0.85rem; }
+.cfg-errors { margin: 0; padding-left: 1.1rem; color: #dc2626; font-size: 0.82rem; }
+.cfg-back { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0; margin-bottom: 0.6rem; }
+.cfg-back:hover { color: var(--accent); }
+@media (max-width: 700px) { .cfgform-row { grid-template-columns: 1fr; align-items: start; gap: 0.3rem; } }
+
 /* Resumen: vistazo general */
 .ov { display: flex; flex-direction: column; gap: 0.8rem; }
 .ov-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }
