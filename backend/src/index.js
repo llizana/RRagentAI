@@ -15,6 +15,7 @@ import workQueueRouter from "./routes/workQueue.js";
 import recoveryRouter from "./routes/recovery.js";
 import activityRouter from "./routes/activity.js";
 import platformHealthRouter from "./routes/platformHealth.js";
+import configurationRouter from "./routes/configuration.js";
 
 dotenv.config();
 
@@ -43,6 +44,7 @@ app.use("/api/admin", workQueueRouter);
 app.use("/api/recovery", recoveryRouter);
 app.use("/api/admin", activityRouter);
 app.use("/api/admin", platformHealthRouter);
+app.use("/api/admin", configurationRouter);
 
 app.listen(PORT, () => {
   console.log(`Renewal & Retention Agent backend en http://localhost:${PORT}`);
