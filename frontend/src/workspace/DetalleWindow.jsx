@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { getCustomer, getAnalysis } from "../api.js";
 import { TimelineView, AnalisisView, MiniBarChart, periodShort, reliableDecline, riskScore, fmtMoney } from "./views.jsx";
 import { useT } from "../i18n.jsx";
+import RecoveryActivities from "../components/recovery/RecoveryActivities.jsx";
 
 const PRIMARY = [["Resumen", "tab.summary"], ["Análisis", "tab.analysis"]];
 const PIZARRA = ["consumo", "facturacion", "soporte", "timeline", "provisioning", "analisis", "evidencia"];
 
-export default function DetalleWindow({ id, onOpen, assignedTo }) {
+export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
   const t = useT();
   const [data, setData] = useState(null);
   const [findings, setFindings] = useState(null);
@@ -147,10 +148,7 @@ export default function DetalleWindow({ id, onOpen, assignedTo }) {
               </section>
             </div>
 
-            <section className="card detw-recovery">
-              <h3>{t("recovery.panel")}</h3>
-              <p className="muted small">{t("recovery.panel_soon")}</p>
-            </section>
+            <RecoveryActivities customerId={id} user={user} findings={findings} />
           </div>
         )}
         {tab === "Análisis" && <AnalisisView findings={findings} />}

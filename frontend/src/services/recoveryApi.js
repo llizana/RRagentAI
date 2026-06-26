@@ -1,0 +1,13 @@
+import { request } from "../api.js";
+
+/**
+ * Cliente de Recovery Activities (EPIC-06 · STORY-02). Reutiliza `request()`.
+ * Solo invoca la API; las actividades nunca modifican la Customer Health.
+ */
+const BASE = "/api/recovery";
+const json = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+export const getActivities = (customerId) => request(`${BASE}/${customerId}/activities`);
+export const createActivity = (customerId, data) => request(`${BASE}/${customerId}/activities`, json("POST", data));
+export const updateActivity = (activityId, patch) => request(`${BASE}/activities/${activityId}`, json("PUT", patch));
+export const deleteActivity = (activityId) => request(`${BASE}/activities/${activityId}`, { method: "DELETE" });

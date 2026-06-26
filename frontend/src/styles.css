@@ -412,7 +412,28 @@
 .detw-nba { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.85rem; border: 1px solid var(--accent); border-left-width: 3px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .detw-nba-label { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); font-weight: 700; }
 .detw-nba strong { color: var(--text-bright); font-size: 0.92rem; }
-.detw-recovery { border-style: dashed; }
+
+/* Recovery Activities (EPIC-06 · STORY-02) */
+.ra-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.ra-form { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.6rem 0 0.4rem; padding: 0.7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); }
+.ra-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.ra-form .mp-field { margin-bottom: 0; }
+.ra-form-actions { display: flex; justify-content: flex-end; gap: 0.4rem; }
+.ra-list { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.ra-item { border: 1px solid var(--border-soft); border-radius: 9px; padding: 0.55rem 0.7rem; }
+.ra-item-main { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ra-item-main strong { color: var(--text-bright); font-size: 0.88rem; }
+.ra-type { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); background: var(--panel-2); border-radius: 999px; padding: 0.05rem 0.45rem; }
+.ra-status { font-size: 0.68rem; font-weight: 700; margin-left: auto; }
+.ra-status-planned { color: var(--muted); }
+.ra-status-in-progress { color: #f59e0b; }
+.ra-status-completed { color: #34d399; }
+.ra-status-cancelled { color: var(--dim); text-decoration: line-through; }
+.ra-desc, .ra-reco { margin: 0.25rem 0 0; }
+.ra-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; }
+.ra-item-actions { margin-left: auto; display: inline-flex; gap: 0.6rem; }
+.ra-item-actions .link { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.78rem; padding: 0; }
+.ra-item-actions .ra-del { color: #f87171; }
 
 /* Resumen: vistazo general */
 .ov { display: flex; flex-direction: column; gap: 0.8rem; }
