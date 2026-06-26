@@ -13,9 +13,12 @@ import { dirname, join } from "node:path";
  */
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = join(__dirname, "..", "..", "..", "data");
-const FILE = join(DATA_DIR, "platform-activity.json");
+const DEFAULT_FILE = join(__dirname, "..", "..", "..", "data", "platform-activity.json");
 const MAX = 2000; // bitácora acotada
+
+// Path del JSON. Override por env (PLATFORM_ACTIVITY_FILE) para aislar los tests
+// y no contaminar la bitácora real. Se resuelve por llamada, no al importar.
+const filePath = () => process.env.PLATFORM_ACTIVITY_FILE || DEFAULT_FILE;
 
 export const ActivityCategory = Object.freeze({
   MONITORING: "Monitoring",
@@ -35,6 +38,7 @@ export const ActivityStatus = Object.freeze({
 });
 
 function read() {
+  const FILE = filePath();
   if (!existsSync(FILE)) return [];
   try {
     const arr = JSON.parse(readFileSync(FILE, "utf-8"));
@@ -45,7 +49,9 @@ function read() {
 }
 
 function write(list) {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  const FILE = filePath();
+  const dir = dirname(FILE);
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   writeFileSync(FILE, JSON.stringify(list, null, 2));
   return list;
 }

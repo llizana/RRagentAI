@@ -1,3 +1,10 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+
+// Archivo de datos aislado por proceso de test (evita carreras con otras suites).
+process.env.PLATFORM_ACTIVITY_FILE = join(tmpdir(), `platform-activity.unit.${randomUUID()}.json`);
+
 import { test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import {
