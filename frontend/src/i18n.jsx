@@ -379,6 +379,10 @@ const DICT = {
     "act.status.success": "Éxito",
     "act.status.failed": "Fallo",
     "act.status.info": "Info",
+    "act.view.feed": "Feed",
+    "act.view.timeline": "Línea de tiempo",
+    "act.today": "Hoy",
+    "act.yesterday": "Ayer",
     "timeline.title": "Timeline",
 
     "home.greeting": "Hola, {name}",
@@ -800,6 +804,10 @@ const DICT = {
     "act.status.success": "Success",
     "act.status.failed": "Failed",
     "act.status.info": "Info",
+    "act.view.feed": "Feed",
+    "act.view.timeline": "Timeline",
+    "act.today": "Today",
+    "act.yesterday": "Yesterday",
     "timeline.title": "Timeline",
 
     "home.greeting": "Hi, {name}",
