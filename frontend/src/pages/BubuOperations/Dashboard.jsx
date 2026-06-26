@@ -104,7 +104,20 @@ export default function Dashboard() {
           title={t("ops.dash.providers.title")} description={t("ops.dash.providers.desc")}
           onClick={() => navigate("/admin/configuration/ai")}
         >
-          {kpi(activeProvider?.label ?? provider?.active ?? "—", t("ops.dash.providers.active"))}
+          {provider?.providers?.length ? (
+            <div className="opsc-kpi">
+              <b>{activeProvider?.label ?? provider.active ?? "—"}</b>
+              <span>{t("ops.dash.providers.active")}</span>
+              <ul className="opsc-provider-list">
+                {provider.providers.map((p) => (
+                  <li key={p.id} className={p.id === provider.active ? "active" : ""}>
+                    <span className="opsc-provider-name">{p.label}</span>
+                    <span className="muted small">{p.model}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : kpi("—", t("ops.dash.providers.active"))}
         </DashboardCard>
       </DashboardGrid>
     </section>
