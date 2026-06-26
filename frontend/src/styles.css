@@ -776,10 +776,10 @@ body {
 .home-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .home-brand-text strong { font-size: 1.05rem; letter-spacing: 0.02em; }
 .home-top-right { display: flex; align-items: center; gap: 0.8rem; }
-.icon-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; opacity: 0.8; }
+.icon-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; opacity: 0.8; color: var(--muted); }
 .avatar-toggle { font-size: 0.78rem; border: 1px solid var(--border); border-radius: 8px; padding: 0.3rem 0.6rem; color: var(--muted); }
 .avatar-toggle:hover { color: var(--accent); border-color: var(--accent); opacity: 1; }
-.icon-btn:hover { opacity: 1; }
+.icon-btn:hover { opacity: 1; color: var(--accent); }
 .avatar-chip {
   width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
   background: linear-gradient(135deg, #6366f1, var(--accent)); color: #fff; font-weight: 700;
