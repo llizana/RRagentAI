@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useT } from "../../i18n.jsx";
 import SectionHeader from "../../components/AdminLayout/SectionHeader.jsx";
-import AIProviderSettings from "../../components/configuration/AIProviderSettings.jsx";
+import ProviderManager from "../../components/configuration/ProviderManager.jsx";
 import AIModelSettings from "../../components/configuration/AIModelSettings.jsx";
 import AIRuntimeSettings from "../../components/configuration/AIRuntimeSettings.jsx";
 import AIFeatureFlags from "../../components/configuration/AIFeatureFlags.jsx";
@@ -34,7 +34,7 @@ export default function AIConfiguration() {
 
       {!loading && !loadError && config && (
         <div className="cfgform">
-          <AIProviderSettings value={config.provider} onChange={(f, v) => setField(`provider.${f}`, v)} />
+          <ProviderManager />
           <AIModelSettings value={config.model} onChange={(f, v) => setField(`model.${f}`, v)} />
           <AIRuntimeSettings value={config.runtime} onChange={(f, v) => setField(`runtime.${f}`, v)} />
           <AIFeatureFlags value={config.features} onChange={(f, v) => setField(`features.${f}`, v)} />

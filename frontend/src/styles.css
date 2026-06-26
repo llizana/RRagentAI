@@ -604,6 +604,21 @@
 .cfg-errors { margin: 0; padding-left: 1.1rem; color: #dc2626; font-size: 0.82rem; }
 .cfg-back { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0; margin-bottom: 0.6rem; }
 .cfg-back:hover { color: var(--accent); }
+/* Gestor de proveedores de IA (EPIC-09) */
+.prov-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.prov-item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0.8rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-input); cursor: pointer; transition: border-color 0.12s; }
+.prov-item:hover { border-color: var(--accent); }
+.prov-item.selected { border-color: var(--accent); background: var(--panel-2); }
+.prov-name { font-weight: 600; color: var(--text-bright); }
+.prov-active-dot { color: var(--accent); }
+.prov-model { font-family: ui-monospace, monospace; }
+.prov-avail { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 999px; padding: 0.1rem 0.45rem; color: #fff; }
+.prov-avail.ok { background: #15803d; }
+.prov-avail.off { background: #4b5563; }
+.prov-detail { margin-top: 0.7rem; padding: 0.8rem; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--panel-2); display: flex; flex-direction: column; gap: 0.7rem; }
+.prov-add-btn { align-self: flex-start; margin-top: 0.3rem; }
+.prov-add-form { margin-top: 0.7rem; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem; border: 1px dashed var(--border); border-radius: 10px; }
+.prov-add-form .cfg-toolbar { position: static; border-top: none; padding: 0; background: none; }
 .cfgform-prompt { display: flex; flex-direction: column; gap: 0.3rem; }
 .cfgform-prompt > label { font-size: 0.8rem; color: var(--text-2); font-weight: 600; }
 @media (max-width: 700px) { .cfgform-row { grid-template-columns: 1fr; align-items: start; gap: 0.3rem; } }
