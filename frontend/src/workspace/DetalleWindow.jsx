@@ -3,6 +3,7 @@ import { getCustomer, getAnalysis } from "../api.js";
 import { TimelineView, AnalisisView, MiniBarChart, periodShort, reliableDecline, riskScore, fmtMoney } from "./views.jsx";
 import { useT } from "../i18n.jsx";
 import RecoveryActivities from "../components/recovery/RecoveryActivities.jsx";
+import FollowUpManagement from "../components/recovery/FollowUpManagement.jsx";
 
 const PRIMARY = [["Resumen", "tab.summary"], ["Análisis", "tab.analysis"]];
 const PIZARRA = ["consumo", "facturacion", "soporte", "timeline", "provisioning", "analisis", "evidencia"];
@@ -149,6 +150,7 @@ export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
             </div>
 
             <RecoveryActivities customerId={id} user={user} findings={findings} />
+            <FollowUpManagement customerId={id} user={user} />
           </div>
         )}
         {tab === "Análisis" && <AnalisisView findings={findings} />}

@@ -435,6 +435,11 @@
 .ra-item-actions .link { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.78rem; padding: 0; }
 .ra-item-actions .ra-del { color: #f87171; }
 
+/* Follow-ups (EPIC-06 · STORY-03) */
+.ra-item.fu-overdue { border-color: #f87171; border-left: 3px solid #f87171; }
+.fu-badge-overdue { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #fecaca; background: #7f1d1d; border-radius: 999px; padding: 0.05rem 0.45rem; }
+.ra-status-scheduled { color: var(--accent); }
+
 /* Resumen: vistazo general */
 .ov { display: flex; flex-direction: column; gap: 0.8rem; }
 .ov-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }

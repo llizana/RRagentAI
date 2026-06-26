@@ -11,3 +11,8 @@ export const getActivities = (customerId) => request(`${BASE}/${customerId}/acti
 export const createActivity = (customerId, data) => request(`${BASE}/${customerId}/activities`, json("POST", data));
 export const updateActivity = (activityId, patch) => request(`${BASE}/activities/${activityId}`, json("PUT", patch));
 export const deleteActivity = (activityId) => request(`${BASE}/activities/${activityId}`, { method: "DELETE" });
+
+export const getFollowUps = (customerId) => request(`${BASE}/${customerId}/follow-ups`);
+export const createFollowUp = (customerId, data) => request(`${BASE}/${customerId}/follow-ups`, json("POST", data));
+export const updateFollowUp = (id, patch) => request(`${BASE}/follow-ups/${id}`, json("PUT", patch));
+export const deleteFollowUp = (id) => request(`${BASE}/follow-ups/${id}`, { method: "DELETE" });
