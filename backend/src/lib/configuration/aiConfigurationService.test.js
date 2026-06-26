@@ -14,6 +14,7 @@ import {
   saveAIConfiguration,
   resetAIConfiguration,
   validateAIConfiguration,
+  getRuntimeParams,
 } from "./aiConfigurationService.js";
 
 const valid = () => structuredClone(DEFAULT_AI_CONFIG);
@@ -58,6 +59,19 @@ test("save inválido → 400 con errores y sin persistir", () => {
     (err) => err.status === 400 && err.errors.length > 0
   );
   assert.deepEqual(getAIConfiguration(), before);
+});
+
+test("getRuntimeParams mapea a nombres de la API y refleja cambios guardados", () => {
+  const def = getRuntimeParams();
+  assert.deepEqual(Object.keys(def).sort(), ["frequency_penalty", "max_tokens", "presence_penalty", "temperature", "top_p"]);
+  assert.equal(def.temperature, 0.7);
+  assert.equal(def.max_tokens, 4096);
+  const cfg = valid();
+  cfg.runtime.temperature = 0.2;
+  cfg.runtime.maxTokens = 800;
+  saveAIConfiguration(cfg, "ana");
+  assert.equal(getRuntimeParams().temperature, 0.2);
+  assert.equal(getRuntimeParams().max_tokens, 800, "el AI Agent usaría el max_tokens configurado");
 });
 
 test("guardar plantilla de prompt la persiste en archivo independiente", () => {

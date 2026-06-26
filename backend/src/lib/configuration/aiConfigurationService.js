@@ -19,7 +19,7 @@ export const PROMPT_IDS = ["findings", "recommendations", "executive-summary"];
 export const DEFAULT_AI_CONFIG = Object.freeze({
   provider: { provider: "openai", endpoint: "", apiVersion: "", organization: "" },
   model: { defaultModel: "gpt-4o-mini", fallbackModel: "gpt-4o-mini" },
-  runtime: { temperature: 0.7, maxTokens: 1024, topP: 1, presencePenalty: 0, frequencyPenalty: 0, timeoutSeconds: 60, retryAttempts: 1 },
+  runtime: { temperature: 0.7, maxTokens: 4096, topP: 1, presencePenalty: 0, frequencyPenalty: 0, timeoutSeconds: 60, retryAttempts: 1 },
   features: { findings: true, recommendations: true, executiveSummary: true, policyEvaluation: true, rootCauseAnalysis: false },
 });
 
@@ -82,6 +82,22 @@ function readPrompts() {
 export function getAIConfiguration() {
   const core = readDomain(FILE, DEFAULT_AI_CONFIG).configuration;
   return { ...core, prompts: readPrompts() };
+}
+
+/**
+ * Parámetros de runtime listos para la API de chat (nombres OpenAI). El AI Agent
+ * los aplica en cada llamada para que la configuración de IA tenga efecto real.
+ * Provider-independent: todos los proveedores OpenAI-compatibles los aceptan.
+ */
+export function getRuntimeParams() {
+  const r = getAIConfiguration().runtime ?? {};
+  return {
+    temperature: r.temperature,
+    max_tokens: r.maxTokens,
+    top_p: r.topP,
+    presence_penalty: r.presencePenalty,
+    frequency_penalty: r.frequencyPenalty,
+  };
 }
 
 /** Dominio completo para la API (estado + metadatos + configuración). */

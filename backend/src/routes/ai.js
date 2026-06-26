@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getClient, getModel, getActiveInfo } from "../lib/providers.js";
+import { getRuntimeParams } from "../lib/configuration/aiConfigurationService.js";
 import { addUsage, getUsage } from "../lib/usage.js";
 import { getHistory } from "../lib/dataStore.js";
 import { buildSitemap, strip, matchPanel } from "../lib/routes.js";
@@ -118,6 +119,7 @@ ${buildCustomerDeepContext(deepIds)}`;
   try {
     const completion = await getClient().chat.completions.create({
       model: getModel(),
+      ...getRuntimeParams(),
       messages: [
         { role: "system", content: systemPrompt },
         ...history,

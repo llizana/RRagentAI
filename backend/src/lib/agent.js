@@ -1,4 +1,5 @@
 import { getClient, getModel, jsonModeEnabled } from "./providers.js";
+import { getRuntimeParams } from "./configuration/aiConfigurationService.js";
 import { addUsage } from "./usage.js";
 import { getHistory, getContract, getPoliciesText, saveFindings, getHealthRecord } from "./dataStore.js";
 import { assess, buildHeuristicFindings } from "./analysis.js";
@@ -139,17 +140,19 @@ export async function analyzeCustomer(id, lang = "es") {
     { role: "user", content: buildUserPrompt(history, contract, policiesText, healthContext) },
   ];
 
+  const runtime = getRuntimeParams(); // EPIC-09: parámetros configurables aplicados a la llamada real
   let completion;
   try {
     completion = await client.chat.completions.create({
       model,
+      ...runtime,
       ...(jsonModeEnabled() ? { response_format: { type: "json_object" } } : {}),
       messages,
     });
   } catch (err) {
     // Retry without JSON mode for proxies that reject response_format.
     if (jsonModeEnabled()) {
-      completion = await client.chat.completions.create({ model, messages });
+      completion = await client.chat.completions.create({ model, ...runtime, messages });
     } else {
       throw err;
     }
