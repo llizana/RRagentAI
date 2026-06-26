@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Window from "./Window.jsx";
 import HomeWindow from "./HomeWindow.jsx";
 import ClientesWindow from "./ClientesWindow.jsx";
@@ -82,6 +83,18 @@ export default function Workspace({ user, onLogout, onOpenAdmin, onOpenOps, avat
 
   const openDetalle = (id, name) => open("detalle", { id, title: name }, `detalle:${id}`);
   const hasWin = (id) => windows.some((w) => w.id === id && !w.minimized);
+
+  // Deep-link desde el Operational Work Queue (Operations Center): abre el
+  // detalle o el chat del cliente y limpia el estado para no reabrirlo.
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const oc = location.state?.openCustomer;
+    if (!oc) return;
+    if (oc.view === "chat") open("bubu");
+    else openDetalle(oc.id, oc.name);
+    navigate(".", { replace: true, state: null });
+  }, [location.state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Mi portafolio = clientes asignados a mí. El dashboard muestra todos.
   const myCustomers = customers.filter((c) => c.assigned_to === user);

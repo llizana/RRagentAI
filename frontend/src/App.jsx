@@ -6,6 +6,7 @@ import AdminLayout from "./components/AdminLayout/AdminLayout.jsx";
 import Dashboard from "./pages/BubuOperations/Dashboard.jsx";
 import Monitoring from "./pages/BubuOperations/Monitoring.jsx";
 import SchedulerConsole from "./pages/BubuOperations/SchedulerConsole.jsx";
+import OperationalWorkQueue from "./pages/BubuOperations/OperationalWorkQueue.jsx";
 import Activity from "./pages/BubuOperations/Activity.jsx";
 import PlatformHealth from "./pages/BubuOperations/PlatformHealth.jsx";
 import Configuration from "./pages/BubuOperations/Configuration.jsx";
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="monitoring" element={<Monitoring />} />
         <Route path="scheduler" element={<SchedulerConsole />} />
+        <Route path="work-queue" element={<OperationalWorkQueue />} />
         <Route path="activity" element={<Activity />} />
         <Route path="platform-health" element={<PlatformHealth />} />
         <Route path="configuration" element={<Configuration />} />

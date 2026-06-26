@@ -1247,3 +1247,34 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 0.5rem; }
   .sc-split { grid-template-columns: 1fr; }
   .sc-details { position: static; }
 }
+
+/* Operational Work Queue (EPIC-05 · STORY-04) */
+.wq-toolbar { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.7rem; }
+.wq-search { display: flex; align-items: center; gap: 0.4rem; flex: 1; border: 1px solid var(--border); border-radius: 9px; padding: 0.35rem 0.6rem; background: var(--bg-input); color: var(--muted); }
+.wq-search input { flex: 1; border: none; background: transparent; color: var(--text); font-size: 0.86rem; outline: none; }
+.wq-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.wq-filter { padding: 0.3rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: 0.8rem; cursor: pointer; }
+.wq-filter:hover { color: var(--text); border-color: var(--border-strong); }
+.wq-filter.active { background: var(--panel-2); border-color: var(--accent); color: var(--accent); }
+
+.wq-table-wrap { overflow-x: auto; }
+.wq-table td { vertical-align: middle; }
+.wq-actions { display: inline-flex; gap: 0.3rem; }
+.wq-col-actions { text-align: right; white-space: nowrap; }
+.wq-action { font-size: 0.84rem; }
+
+/* Badges de prioridad (chip autocontenido) */
+.wq-prio { display: inline-block; padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.wq-prio-critical { background: #7f1d1d; color: #fecaca; }
+.wq-prio-high { background: #7c2d12; color: #fed7aa; }
+.wq-prio-medium { background: #1e3a5f; color: #bfdbfe; }
+.wq-prio-low { background: var(--border); color: var(--text-2); }
+
+/* Badges de estado de asignación */
+.wq-astatus { font-size: 0.68rem; font-weight: 600; }
+.wq-astatus-unassigned { color: var(--muted); }
+.wq-astatus-assigned, .wq-astatus-accepted { color: var(--accent); }
+.wq-astatus-in-progress { color: #f59e0b; }
+.wq-astatus-completed { color: #34d399; }
+
+.modal.wq-assign { width: min(420px, 92vw); text-align: left; }
