@@ -13,6 +13,10 @@ backend/data/platform-activity.json
 backend/data/assignments.json
 backend/data/monitoring-programs.json
 backend/data/execution-history.json
+backend/data/monitoring-configuration.json
+backend/data/ai-configuration.json
+backend/data/platform-configuration.json
+backend/data/prompts/
 .env
 .env.local
 *.log
