@@ -520,6 +520,36 @@
 .act-no-failures { color: #34d399; }
 @media (max-width: 900px) { .act-dash-two { grid-template-columns: 1fr; } }
 
+/* Platform Health (EPIC-08) */
+.health-layout { display: grid; grid-template-columns: 1fr minmax(260px, 340px); gap: 1rem; align-items: start; }
+.health-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.7rem; align-content: start; }
+.health-card { text-align: left; display: flex; flex-direction: column; gap: 0.5rem; cursor: pointer; transition: border-color 0.12s, transform 0.12s, box-shadow 0.12s; }
+.health-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(56,189,248,0.12); }
+.health-card.active { border-color: var(--accent); }
+.health-card:focus-visible { outline: none; border-color: var(--accent); }
+.health-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.health-card-name { font-weight: 700; font-size: 0.9rem; color: var(--text-bright); }
+.health-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+
+/* Badge de estado: pill relleno, texto blanco → contraste AA en claro y oscuro */
+.health-badge { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 999px; padding: 0.12rem 0.5rem; color: #fff; white-space: nowrap; }
+.health-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.9); }
+.health-badge-healthy { background: #15803d; }
+.health-badge-warning { background: #b45309; }
+.health-badge-critical { background: #b91c1c; }
+.health-badge-offline { background: #4b5563; }
+
+.health-details { position: sticky; top: 0.5rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.health-details-empty { color: var(--muted); }
+.health-details-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.health-details-head h3 { margin: 0; font-size: 1rem; }
+.health-details-desc { margin: 0; font-size: 0.85rem; color: var(--text-2); }
+.health-details-dl { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.health-details-dl > div { display: flex; justify-content: space-between; gap: 0.8rem; border-bottom: 1px solid var(--border-soft); padding-bottom: 0.4rem; }
+.health-details-dl dt { margin: 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.health-details-dl dd { margin: 0; font-size: 0.82rem; color: var(--text); text-align: right; }
+@media (max-width: 900px) { .health-layout { grid-template-columns: 1fr; } .health-details { position: static; } }
+
 /* Resumen: vistazo general */
 .ov { display: flex; flex-direction: column; gap: 0.8rem; }
 .ov-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }
