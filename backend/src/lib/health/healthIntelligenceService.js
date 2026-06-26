@@ -4,6 +4,7 @@ import { evaluateCustomerHealth } from "./healthEvaluationService.js";
 import { analyzeCustomer } from "../agent.js";
 import { EvaluationSource } from "./timelineService.js";
 import { refreshQueueEntry } from "../workqueue/queueService.js";
+import { registerActivity, ActivityCategory, ActivityStatus } from "../activity/activityService.js";
 
 /**
  * Customer Health Intelligence Pipeline (EPIC-04 · STORY-05).
@@ -36,6 +37,16 @@ export function evaluateIntelligence(customerId, source = EvaluationSource.SYSTE
   const findings = saveFindings(customerId, buildHeuristicFindings(history));
   // EPIC-05: proyección operativa — la cola se refresca tras cada evaluación.
   refreshQueueEntry(customerId);
+  // EPIC-07: evento de actividad de plataforma (observabilidad).
+  registerActivity({
+    category: ActivityCategory.CUSTOMER_HEALTH,
+    event: "Customer Health evaluated",
+    description: `${record.customerName ?? customerId}: ${record.status} (score ${record.healthScore})`,
+    customerId,
+    customerName: record.customerName ?? null,
+    status: ActivityStatus.SUCCESS,
+    source: "health-engine",
+  });
   return { record, findings };
 }
 

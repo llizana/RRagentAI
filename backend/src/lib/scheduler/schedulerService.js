@@ -2,6 +2,7 @@ import { listPrograms, getProgram } from "../monitoring/programService.js";
 import { listCustomers } from "../dataStore.js";
 import { evaluateIntelligence } from "../health/healthIntelligenceService.js";
 import { startExecution, finishExecution, ExecutionStatus } from "./executionHistoryService.js";
+import { registerActivity, ActivityCategory, ActivityStatus } from "../activity/activityService.js";
 
 /**
  * Scheduler Service (EPIC-03 · STORY-01).
@@ -116,12 +117,21 @@ export function executeProgram(program, trigger = "scheduler") {
     state.inFlight.delete(program.id);
   }
   // Cierra la ejecución (COMPLETED/FAILED): fija fin, duración y métricas.
-  return deps.finishExecution(execution.id, {
+  const result = deps.finishExecution(execution.id, {
     status: error ? ExecutionStatus.FAILED : ExecutionStatus.COMPLETED,
     customersEvaluated: evaluated,
     customersUpdated: updated,
     error,
   });
+  // EPIC-07: emite un evento de actividad de plataforma (observabilidad).
+  registerActivity({
+    category: ActivityCategory.SCHEDULER,
+    event: `Monitoring Program executed: ${program.name}`,
+    description: error ? `Failed: ${error}` : `${evaluated} evaluated · ${updated} updated`,
+    status: error ? ActivityStatus.FAILED : ActivityStatus.SUCCESS,
+    source: "scheduler",
+  });
+  return result;
 }
 
 /** Un ciclo del scheduler: ejecuta los programas activos que estén listos. */

@@ -9,6 +9,7 @@ backend/data/queue-assignments.json
 backend/data/recovery-activities.json
 backend/data/follow-ups.json
 backend/data/recovery-validations.json
+backend/data/platform-activity.json
 backend/data/assignments.json
 backend/data/monitoring-programs.json
 backend/data/execution-history.json

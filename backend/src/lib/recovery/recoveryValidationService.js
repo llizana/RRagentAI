@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { registerActivity, ActivityCategory, ActivityStatus } from "../activity/activityService.js";
 
 /**
  * Recovery Validation Service (EPIC-06 · STORY-04).
@@ -72,6 +73,15 @@ export function createValidation(customerId, data = {}) {
   const list = read();
   list.push(record);
   write(list);
+  // EPIC-07: evento de actividad de plataforma (observabilidad).
+  registerActivity({
+    category: ActivityCategory.RECOVERY,
+    event: "Recovery validated",
+    description: record.outcome,
+    customerId,
+    status: ActivityStatus.SUCCESS,
+    source: "recovery",
+  });
   return record;
 }
 

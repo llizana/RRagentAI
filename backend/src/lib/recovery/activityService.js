@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { registerActivity, ActivityCategory as PlatformCategory, ActivityStatus as PlatformStatus } from "../activity/activityService.js";
 
 /**
  * Recovery Activity Service (EPIC-06 · STORY-02).
@@ -85,6 +86,15 @@ export function createActivity(customerId, data = {}) {
   const list = read();
   list.push(record);
   write(list);
+  // EPIC-07: evento de actividad de plataforma (observabilidad).
+  registerActivity({
+    category: PlatformCategory.RECOVERY,
+    event: "Recovery activity logged",
+    description: `${record.type}: ${record.title}`,
+    customerId,
+    status: PlatformStatus.INFO,
+    source: "recovery",
+  });
   return record;
 }
 

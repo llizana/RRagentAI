@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { getAssignment as getOwner, setAssignment as setOwner, clearAssignment as clearOwner } from "../dataStore.js";
 import { getQueueEntry } from "./queueService.js";
+import { registerActivity, ActivityCategory, ActivityStatus } from "../activity/activityService.js";
 
 /**
  * Assignment Service (EPIC-05 · STORY-03).
@@ -86,6 +87,16 @@ export function assign(customerId, executive) {
   map[customerId] = rec;
   write(map);
   deps.setOwner(customerId, executive);
+  // EPIC-07: evento de actividad de plataforma (observabilidad).
+  registerActivity({
+    category: ActivityCategory.WORK_QUEUE,
+    event: "Customer assigned",
+    description: `${rec.customerName} → ${executive}`,
+    customerId,
+    customerName: rec.customerName,
+    status: ActivityStatus.SUCCESS,
+    source: "work-queue",
+  });
   return rec;
 }
 
