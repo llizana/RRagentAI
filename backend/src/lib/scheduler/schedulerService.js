@@ -1,6 +1,6 @@
 import { listPrograms, getProgram } from "../monitoring/programService.js";
-import { listCustomers, getHistory, saveFindings } from "../dataStore.js";
-import { buildHeuristicFindings } from "../analysis.js";
+import { listCustomers } from "../dataStore.js";
+import { evaluateIntelligence } from "../health/healthIntelligenceService.js";
 import { startExecution, finishExecution, ExecutionStatus } from "./executionHistoryService.js";
 
 /**
@@ -32,12 +32,13 @@ const FREQUENCY_MS = Object.freeze({
 
 export const DEFAULT_TICK_MS = MINUTE;
 
-/** Evaluador por defecto: usa el motor determinista y actualiza el registro. */
+/**
+ * Evaluador por defecto: ejecuta el pipeline determinista de Customer Health
+ * Intelligence (record + detección de cambios + timeline + findings). Sin IA,
+ * apto para la ejecución autónoma. La IA queda como mejora bajo demanda.
+ */
 function defaultEvaluateCustomer(customerId) {
-  const history = getHistory(customerId);
-  if (!history) return false;
-  saveFindings(customerId, buildHeuristicFindings(history));
-  return true;
+  return evaluateIntelligence(customerId, "scheduler") !== null;
 }
 
 // Dependencias (inyectables). Por defecto se cablean a los módulos existentes.
