@@ -5,9 +5,10 @@ import ActivityFilters from "../../components/activity/ActivityFilters.jsx";
 import ActivityFeed from "../../components/activity/ActivityFeed.jsx";
 import ActivityDetailsPanel from "../../components/activity/ActivityDetailsPanel.jsx";
 import ActivityTimeline from "../../components/activity/ActivityTimeline.jsx";
+import ActivityDashboard from "../../components/activity/ActivityDashboard.jsx";
 import { getActivities } from "../../services/activityApi.js";
 
-const VIEWS = [["feed", "act.view.feed"], ["timeline", "act.view.timeline"]];
+const VIEWS = [["dashboard", "act.view.dashboard"], ["feed", "act.view.feed"], ["timeline", "act.view.timeline"]];
 
 const POLL_MS = 8000;
 
@@ -24,7 +25,9 @@ export default function PlatformActivity() {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
-  const [view, setView] = useState("feed");
+  const [view, setView] = useState("dashboard");
+
+  const openActivity = (id) => { setView("feed"); setSelectedId(id); };
 
   const refresh = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -56,19 +59,24 @@ export default function PlatformActivity() {
           <button key={v} className={`wq-filter${view === v ? " active" : ""}`} aria-pressed={view === v} onClick={() => setView(v)}>{t(k)}</button>
         ))}
       </div>
-      <ActivityFilters category={category} status={status} search={search} onCategory={setCategory} onStatus={setStatus} onSearch={setSearch} />
+      {view === "dashboard" && <ActivityDashboard onOpenActivity={openActivity} />}
 
-      {loading && <p className="muted">{t("act.loading")}</p>}
-      {!loading && error && <p className="mp-error">{t("act.error")}</p>}
-      {!loading && !error && view === "feed" && (
-        <div className="act-split">
-          <div className="act-split-list">
-            <ActivityFeed activities={activities} selectedId={selectedId} onSelect={setSelectedId} />
-          </div>
-          <ActivityDetailsPanel activity={selected} />
-        </div>
+      {view !== "dashboard" && (
+        <>
+          <ActivityFilters category={category} status={status} search={search} onCategory={setCategory} onStatus={setStatus} onSearch={setSearch} />
+          {loading && <p className="muted">{t("act.loading")}</p>}
+          {!loading && error && <p className="mp-error">{t("act.error")}</p>}
+          {!loading && !error && view === "feed" && (
+            <div className="act-split">
+              <div className="act-split-list">
+                <ActivityFeed activities={activities} selectedId={selectedId} onSelect={setSelectedId} />
+              </div>
+              <ActivityDetailsPanel activity={selected} />
+            </div>
+          )}
+          {!loading && !error && view === "timeline" && <ActivityTimeline activities={activities} />}
+        </>
       )}
-      {!loading && !error && view === "timeline" && <ActivityTimeline activities={activities} />}
     </section>
   );
 }
