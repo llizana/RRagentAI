@@ -1,7 +1,8 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { listCustomers, getHealthRecord, getFindings } from "../dataStore.js";
+import { listCustomers, getHealthRecord, getFindings, getHistory } from "../dataStore.js";
+import { calculatePriority, rankQueue } from "./priorityEngine.js";
 
 /**
  * Operational Work Queue Service (EPIC-05 · STORY-01).
@@ -27,7 +28,7 @@ export const QueueStatus = Object.freeze({
 });
 
 // Dependencias (inyectables para pruebas). Por defecto, el dataStore.
-const deps = { listCustomers, getHealthRecord, getFindings };
+const deps = { listCustomers, getHealthRecord, getFindings, getHistory };
 export function configureQueue(overrides = {}) {
   Object.assign(deps, overrides);
 }
@@ -56,6 +57,26 @@ function isEligible(record) {
 /** Resumen de recomendación, reutilizando los findings ya generados. */
 function recommendationSummary(findings) {
   return findings?.executive_summary ?? findings?.summary ?? findings?.recommendations?.immediate?.[0] ?? null;
+}
+
+/** Mayor severidad presente en los riesgos de los findings (high > medium). */
+function topSeverity(findings) {
+  const risks = findings?.risk_summary ?? [];
+  if (risks.some((r) => r.severity === "high")) return "high";
+  if (risks.some((r) => r.severity === "medium")) return "medium";
+  return null;
+}
+
+/** Contexto para el Priority Engine: Health Intelligence + perfil/contrato. */
+function priorityContext(record, history, findings) {
+  return {
+    status: record.status,
+    healthTrend: record.healthTrend ?? "stable",
+    daysToRenewal: history?.domain_health?.provisioning?.days_to_renewal ?? null,
+    tier: history?.customer_profile?.account_tier,
+    annualValue: history?.current_contract?.annual_value,
+    recommendationSeverity: topSeverity(findings),
+  };
 }
 
 /**
@@ -88,9 +109,15 @@ export function generateQueue() {
   for (const id of deps.listCustomers()) {
     const record = deps.getHealthRecord(id);
     if (!isEligible(record)) continue; // sin intelligence o estable → fuera de la cola
-    entries.push(buildQueueEntry(id, record, deps.getFindings(id), existing.get(id)));
+    const findings = deps.getFindings(id);
+    const entry = buildQueueEntry(id, record, findings, existing.get(id));
+    // STORY-02: prioridad operativa (no modifica la salud) + orden por prioridad.
+    const { priority, priorityScore } = calculatePriority(priorityContext(record, deps.getHistory(id), findings));
+    entry.priority = priority;
+    entry.priorityScore = priorityScore;
+    entries.push(entry);
   }
-  return writeQueueFile(entries);
+  return writeQueueFile(rankQueue(entries));
 }
 
 /** Alias semántico: la cola se regenera cuando cambia la intelligence. */

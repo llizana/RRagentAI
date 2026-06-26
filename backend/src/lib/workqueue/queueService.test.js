@@ -94,3 +94,21 @@ test("recommendationSummary falls back through findings fields", () => {
   generateQueue();
   assert.equal(getQueueEntry("a").recommendationSummary, "fallback summary");
 });
+
+test("queue is generated with priority and sorted (Critical first)", () => {
+  records = {
+    warn: record({ customerId: "warn", status: "Warning", healthTrend: "stable" }),
+    critNear: record({ customerId: "critNear", status: "Critical" }),  // renovación cercana → Critical
+    critFar: record({ customerId: "critFar", status: "Critical" }),    // renovación lejana → High
+  };
+  const histories = {
+    critNear: { domain_health: { provisioning: { days_to_renewal: 15 } } },
+    critFar: { domain_health: { provisioning: { days_to_renewal: 200 } } },
+    warn: {},
+  };
+  configureQueue({ getHistory: (id) => histories[id] ?? null });
+  const q = generateQueue();
+  assert.deepEqual(q.map((e) => e.customerId), ["critNear", "critFar", "warn"]);
+  assert.deepEqual(q.map((e) => e.priority), ["Critical", "High", "Medium"]);
+  assert.ok(q.every((e) => typeof e.priorityScore === "number"));
+});
