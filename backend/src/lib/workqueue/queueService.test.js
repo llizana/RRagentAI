@@ -4,6 +4,7 @@ import {
   configureQueue,
   buildQueueEntry,
   generateQueue,
+  refreshQueueEntry,
   getQueue,
   getQueueEntry,
   QueueStatus,
@@ -93,6 +94,43 @@ test("recommendationSummary falls back through findings fields", () => {
   findings = { a: { summary: "fallback summary" } };
   generateQueue();
   assert.equal(getQueueEntry("a").recommendationSummary, "fallback summary");
+});
+
+test("refreshQueueEntry adds an eligible customer incrementally", () => {
+  records = { a: record() };
+  assert.equal(getQueue().length, 0);
+  const entry = refreshQueueEntry("a");
+  assert.equal(entry.customerId, "a");
+  assert.ok(entry.priority);
+  assert.equal(getQueue().length, 1);
+});
+
+test("refreshQueueEntry updates an existing entry and preserves queue status", () => {
+  records = { a: record() };
+  refreshQueueEntry("a");
+  __writeQueue([{ ...getQueueEntry("a"), queueStatus: QueueStatus.IN_PROGRESS }]);
+  records.a = record({ status: "Warning", healthTrend: "stable" }); // re-eval cambia prioridad
+  const entry = refreshQueueEntry("a");
+  assert.equal(entry.queueStatus, QueueStatus.IN_PROGRESS, "operational status preserved");
+  assert.equal(getQueue().length, 1, "no duplicate");
+});
+
+test("refreshQueueEntry removes a recovered customer (Scenario 5)", () => {
+  records = { a: record() };
+  refreshQueueEntry("a");
+  assert.equal(getQueue().length, 1);
+  records.a = record({ status: "Stable", healthTrend: "stable" }); // recuperado
+  assert.equal(refreshQueueEntry("a"), null);
+  assert.equal(getQueue().length, 0, "removed from active queue");
+});
+
+test("refreshQueueEntry re-ranks: a new Critical lands first", () => {
+  records = { warn: record({ customerId: "warn", status: "Warning", healthTrend: "stable" }) };
+  refreshQueueEntry("warn");
+  records.crit = record({ customerId: "crit", status: "Critical" });
+  configureQueue({ getHistory: (id) => (id === "crit" ? { domain_health: { provisioning: { days_to_renewal: 10 } } } : null) });
+  refreshQueueEntry("crit");
+  assert.deepEqual(getQueue().map((e) => e.customerId), ["crit", "warn"]);
 });
 
 test("queue is generated with priority and sorted (Critical first)", () => {

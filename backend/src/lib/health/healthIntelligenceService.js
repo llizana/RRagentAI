@@ -3,6 +3,7 @@ import { buildHeuristicFindings } from "../analysis.js";
 import { evaluateCustomerHealth } from "./healthEvaluationService.js";
 import { analyzeCustomer } from "../agent.js";
 import { EvaluationSource } from "./timelineService.js";
+import { refreshQueueEntry } from "../workqueue/queueService.js";
 
 /**
  * Customer Health Intelligence Pipeline (EPIC-04 · STORY-05).
@@ -33,6 +34,8 @@ export function evaluateIntelligence(customerId, source = EvaluationSource.SYSTE
   const record = evaluateCustomerHealth(customerId, source);
   // Pasos 5-6: findings + recomendaciones (heurísticos) + persistir (paso 7).
   const findings = saveFindings(customerId, buildHeuristicFindings(history));
+  // EPIC-05: proyección operativa — la cola se refresca tras cada evaluación.
+  refreshQueueEntry(customerId);
   return { record, findings };
 }
 

@@ -1,6 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { addCustomer, removeCustomer, saveHealthRecord } from "../dataStore.js";
@@ -30,6 +30,7 @@ after(() => {
   for (const dir of ["customer-health-records", "customer-health-timeline"]) {
     rmSync(join(DATA, dir, `${ID}.json`), { force: true });
   }
+  writeFileSync(join(DATA, "work-queue.json"), "[]"); // limpia la cola que generó el pipeline
 });
 
 test("Scenario 1: first evaluation creates record, timeline and findings", () => {

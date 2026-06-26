@@ -103,25 +103,49 @@ export function buildQueueEntry(customerId, record, findings, previous) {
  * preserva el estado operativo existente y elimina entradas obsoletas
  * (clientes recuperados que ya no son elegibles). Persiste y devuelve la cola.
  */
+/** Entrada con prioridad operativa (STORY-02), preservando el estado previo. */
+function buildEntryWithPriority(id, record, findings, history, previous) {
+  const entry = buildQueueEntry(id, record, findings, previous);
+  const { priority, priorityScore } = calculatePriority(priorityContext(record, history, findings));
+  entry.priority = priority;
+  entry.priorityScore = priorityScore;
+  return entry;
+}
+
 export function generateQueue() {
   const existing = new Map(readQueueFile().map((e) => [e.customerId, e]));
   const entries = [];
   for (const id of deps.listCustomers()) {
     const record = deps.getHealthRecord(id);
     if (!isEligible(record)) continue; // sin intelligence o estable → fuera de la cola
-    const findings = deps.getFindings(id);
-    const entry = buildQueueEntry(id, record, findings, existing.get(id));
-    // STORY-02: prioridad operativa (no modifica la salud) + orden por prioridad.
-    const { priority, priorityScore } = calculatePriority(priorityContext(record, deps.getHistory(id), findings));
-    entry.priority = priority;
-    entry.priorityScore = priorityScore;
-    entries.push(entry);
+    entries.push(buildEntryWithPriority(id, record, deps.getFindings(id), deps.getHistory(id), existing.get(id)));
   }
   return writeQueueFile(rankQueue(entries));
 }
 
 /** Alias semántico: la cola se regenera cuando cambia la intelligence. */
 export const refreshQueue = generateQueue;
+
+/**
+ * Actualiza incrementalmente la entrada de UN cliente tras su evaluación
+ * (STORY-05): la inserta/actualiza si es elegible, o la elimina si ya no
+ * requiere atención (cliente recuperado). Reordena la cola. Evita regenerar
+ * toda la cola en cada evaluación (rendimiento). Devuelve la entrada o null.
+ */
+export function refreshQueueEntry(customerId) {
+  const queue = readQueueFile();
+  const idx = queue.findIndex((e) => e.customerId === customerId);
+  const record = deps.getHealthRecord(customerId);
+  if (!isEligible(record)) {
+    if (idx >= 0) { queue.splice(idx, 1); writeQueueFile(queue); } // recuperado → fuera (histórico preservado en el timeline)
+    return null;
+  }
+  const entry = buildEntryWithPriority(customerId, record, deps.getFindings(customerId), deps.getHistory(customerId), queue[idx]);
+  if (idx >= 0) queue[idx] = entry;
+  else queue.push(entry);
+  writeQueueFile(rankQueue(queue));
+  return entry;
+}
 
 /** Cola persistida actual. */
 export function getQueue() {
