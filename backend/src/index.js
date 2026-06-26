@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { loadData } from "./lib/dataStore.js";
 import { loadPrograms } from "./lib/monitoring/monitoringRepository.js";
 import { loadExecutions } from "./lib/scheduler/executionHistoryService.js";
+import { generateQueue } from "./lib/workqueue/queueService.js";
 import customersRouter from "./routes/customers.js";
 import agentRouter from "./routes/agent.js";
 import aiRouter from "./routes/ai.js";
@@ -28,6 +29,11 @@ app.use(express.json());
 const loaded = loadData();
 const loadedPrograms = loadPrograms();
 const loadedExecutions = loadExecutions();
+// EPIC-05: reconstruye la cola de trabajo desde la Customer Health Intelligence
+// persistida. La cola es una proyección; sin este rebuild quedaba vacía al
+// reiniciar (los clientes elegibles "desaparecían"). Preserva el estado
+// operativo de cada entrada y no toca las asignaciones (archivo aparte).
+const loadedQueue = generateQueue();
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "Renewal & Retention Agent", data: loaded });
@@ -51,4 +57,5 @@ app.listen(PORT, () => {
   console.log(`Datos cargados: ${loaded.customers} clientes, ${loaded.contracts} contratos, ${loaded.policies} políticas`);
   console.log(`Monitoring Programs cargados: ${loadedPrograms}`);
   console.log(`Ejecuciones en historial: ${loadedExecutions}`);
+  console.log(`Cola de trabajo: ${loadedQueue.length} clientes`);
 });
