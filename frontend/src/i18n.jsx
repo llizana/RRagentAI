@@ -249,6 +249,8 @@ const DICT = {
     "analysis.immediate": "Acciones inmediatas",
     "analysis.see_full": "Ver análisis completo →",
     "analysis.none": "Sin análisis IA. Ejecuta la revisión del portafolio.",
+    "anal.exec": "Resumen ejecutivo",
+    "anal.risks": "Riesgos principales",
     "timeline.title": "Timeline",
 
     "home.greeting": "Hola, {name}",
@@ -540,6 +542,8 @@ const DICT = {
     "analysis.immediate": "Immediate actions",
     "analysis.see_full": "See full analysis →",
     "analysis.none": "No AI analysis yet. Run the portfolio review.",
+    "anal.exec": "Executive summary",
+    "anal.risks": "Key risks",
     "timeline.title": "Timeline",
 
     "home.greeting": "Hi, {name}",

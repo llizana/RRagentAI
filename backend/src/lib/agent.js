@@ -1,7 +1,10 @@
 import { getClient, getModel, jsonModeEnabled } from "./providers.js";
 import { addUsage } from "./usage.js";
-import { getHistory, getContract, getPoliciesText, saveFindings } from "./dataStore.js";
-import { assess } from "./analysis.js";
+import { getHistory, getContract, getPoliciesText, saveFindings, getHealthRecord } from "./dataStore.js";
+import { assess, buildHeuristicFindings } from "./analysis.js";
+import { buildHealthRecord } from "./health/healthEvaluationService.js";
+import { compareHealth } from "./health/healthComparisonService.js";
+import { getTimeline } from "./health/timelineService.js";
 
 const AGENT_SYSTEM_PROMPT = `You are the Renewal & Retention Agent for a utilities/energy company.
 Your mission: identify customer deterioration and recommend compliant retention actions.
@@ -13,6 +16,10 @@ Analyze them and respond with a single JSON object with EXACTLY this shape:
   "status": "Stable" | "Warning" | "Critical",
   "priority": "Low" | "Medium" | "High",
   "summary": string,                         // 1-2 sentence portfolio-manager summary
+  "executive_summary": string,               // Customer-Success exec summary: current health, what changed, why, and what to do next
+  "risk_summary": [                          // the most important business risks, most important first
+    { "domain": string, "risk": string, "severity": "high" | "medium" | "low" }
+  ],
   "root_cause": {
     "explanation": string,                   // why is this customer deteriorating
     "evidence": string[],                    // concrete data points from the history
@@ -72,19 +79,38 @@ function parseJson(raw) {
   }
 }
 
-function buildUserPrompt(history, contract, policiesText) {
-  return [
+function buildUserPrompt(history, contract, policiesText, healthContext) {
+  const sections = [
     "## Customer Health History (JSON)",
     "```json",
     JSON.stringify(history, null, 2),
     "```",
     "",
+  ];
+  // Customer Health Intelligence (EPIC-04): current evaluation + change detection
+  // + recent timeline, so the agent grounds findings in how health is evolving.
+  if (healthContext) {
+    sections.push(
+      "## Customer Health Intelligence (current evaluation, score, trend and changes vs the previous evaluation)",
+      "```json",
+      JSON.stringify(healthContext.record, null, 2),
+      "```",
+      "",
+      "## Recent Customer Health Timeline (newest first)",
+      "```json",
+      JSON.stringify(healthContext.timeline ?? [], null, 2),
+      "```",
+      "",
+    );
+  }
+  sections.push(
     "## Customer Contract (Markdown)",
     contract ?? "_No contract on file._",
     "",
     "## Policy Knowledge Base (Markdown)",
     policiesText || "_No policies on file._",
-  ].join("\n");
+  );
+  return sections.join("\n");
 }
 
 /**
@@ -100,12 +126,17 @@ export async function analyzeCustomer(id, lang = "es") {
   const policiesText = getPoliciesText();
   const heuristic = assess(history);
 
+  // Customer Health Intelligence context: current record + changes vs previous + recent timeline.
+  const currentRecord = buildHealthRecord(history);
+  const comparison = compareHealth(getHealthRecord(id), currentRecord);
+  const healthContext = { record: { ...currentRecord, ...comparison }, timeline: getTimeline(id).slice(0, 5) };
+
   const client = getClient();
   const model = getModel();
-  const langDirective = `\n\nLanguage: write ALL natural-language fields (summary, root_cause.*, contract_review.*, policy_review.*, recommendations.*) in ${lang === "en" ? "English" : "Spanish"}. Keep JSON keys, clause ids and policy ids unchanged.`;
+  const langDirective = `\n\nLanguage: write ALL natural-language fields (summary, executive_summary, risk_summary[].risk, root_cause.*, contract_review.*, policy_review.*, recommendations.*) in ${lang === "en" ? "English" : "Spanish"}. Keep JSON keys, clause ids and policy ids unchanged.`;
   const messages = [
     { role: "system", content: AGENT_SYSTEM_PROMPT + langDirective },
-    { role: "user", content: buildUserPrompt(history, contract, policiesText) },
+    { role: "user", content: buildUserPrompt(history, contract, policiesText, healthContext) },
   ];
 
   let completion;
@@ -135,6 +166,11 @@ export async function analyzeCustomer(id, lang = "es") {
   findings.priority = heuristic.priority;
   findings.customer_id = history.customer_id;
   findings.customer_name = history.customer_name;
+
+  // Garantiza los campos de inteligencia nuevos aunque el modelo los omita.
+  const fb = buildHeuristicFindings(history);
+  if (!findings.executive_summary) findings.executive_summary = fb.executive_summary;
+  if (!Array.isArray(findings.risk_summary)) findings.risk_summary = fb.risk_summary;
 
   return saveFindings(id, findings);
 }

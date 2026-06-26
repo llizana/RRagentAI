@@ -1,4 +1,5 @@
 /** Vistas reutilizables del detalle del cliente (tabs y ventanas de datos). */
+import { useT } from "../i18n.jsx";
 
 export const fmtMoney = (n) => (typeof n === "number" ? `$${n.toLocaleString("en-US")}` : "—");
 export const fmtM = (n) => (typeof n === "number" ? `$${(n / 1_000_000).toFixed(2)}M` : "—");
@@ -289,14 +290,32 @@ function AnalBlock({ title, items, text }) {
   );
 }
 export function AnalisisView({ findings }) {
+  const t = useT();
   if (!findings) return <p className="muted">Sin análisis de la IA. Ejecuta la revisión del portafolio.</p>;
   const rc = findings.root_cause ?? {};
   const cr = findings.contract_review ?? {};
   const pr = findings.policy_review ?? {};
   const rec = findings.recommendations ?? {};
+  const risks = findings.risk_summary ?? [];
   return (
     <div className="dv">
       {findings.summary && <p className="anal-summary">{findings.summary}</p>}
+      {findings.executive_summary && (
+        <div className="anal-block">
+          <h5>{t("anal.exec")}</h5>
+          <p>{findings.executive_summary}</p>
+        </div>
+      )}
+      {risks.length > 0 && (
+        <div className="anal-block">
+          <h5>{t("anal.risks")}</h5>
+          <ul>
+            {risks.map((r, i) => (
+              <li key={i}><strong>[{r.domain}]</strong> {r.risk} <span className="muted small">({r.severity})</span></li>
+            ))}
+          </ul>
+        </div>
+      )}
       <AnalBlock title="Causa raíz" text={rc.explanation} />
       {rc.affected_domains?.length > 0 && <p className="muted small">Dominios afectados: {rc.affected_domains.join(", ")}</p>}
       <AnalBlock title="Evidencia" items={rc.evidence} />

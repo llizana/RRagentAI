@@ -117,12 +117,32 @@ export function buildHeuristicFindings(history) {
     ? `${history.customer_name} se mantiene estable; sin señales críticas de deterioro.`
     : `${history.customer_name} en estado ${a.status} (prioridad ${a.priority}): ${evidence.slice(0, 3).join("; ") || "señales de riesgo detectadas"}.`;
   const days = dh.provisioning?.days_to_renewal;
+
+  // Riesgos principales: señales reales (excluye las de calidad de dato, severidad baja).
+  const risk_summary = a.signals
+    .filter((s) => s.severity === "high" || s.severity === "medium")
+    .map((s) => ({ domain: s.domain, risk: s.message, severity: s.severity }));
+
+  const recommendations = {
+    immediate: a.status === "Critical" ? ["Contactar al cliente y estabilizar los dominios en riesgo."] : [],
+    short_term: a.status !== "Stable" ? ["Dar seguimiento a las señales detectadas."] : [],
+    renewal: typeof days === "number" && days <= 240 ? ["Preparar estrategia de renovación anticipada."] : [],
+  };
+
+  // Resumen ejecutivo: salud actual + riesgos + próximo paso (versión heurística).
+  const nextStep = recommendations.immediate[0] ?? recommendations.short_term[0] ?? recommendations.renewal[0] ?? "Continuar el monitoreo regular.";
+  const executive_summary = a.status === "Stable"
+    ? `${history.customer_name} se mantiene estable; sin riesgos materiales en los dominios monitoreados. Próximo paso: ${nextStep}`
+    : `${history.customer_name} en estado ${a.status} (prioridad ${a.priority}). Riesgos principales: ${risk_summary.slice(0, 2).map((r) => r.risk).join("; ") || "señales de deterioro detectadas"}. Próximo paso: ${nextStep}`;
+
   return {
     status: a.status,
     priority: a.priority,
     customer_id: history.customer_id,
     customer_name: history.customer_name,
     summary,
+    executive_summary,
+    risk_summary,
     root_cause: {
       explanation: a.status === "Stable"
         ? "Sin deterioro material en los dominios monitoreados."
@@ -133,11 +153,7 @@ export function buildHeuristicFindings(history) {
     },
     contract_review: { breached_clauses: [], at_risk_obligations: [], escalation_required: [] },
     policy_review: { violations: [], required_actions: [], compliance_risks: [] },
-    recommendations: {
-      immediate: a.status === "Critical" ? ["Contactar al cliente y estabilizar los dominios en riesgo."] : [],
-      short_term: a.status !== "Stable" ? ["Dar seguimiento a las señales detectadas."] : [],
-      renewal: typeof days === "number" && days <= 240 ? ["Preparar estrategia de renovación anticipada."] : [],
-    },
+    recommendations,
     heuristic_only: true,
   };
 }
