@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getCustomers, chat } from "../api.js";
 import BubuAvatar from "./BubuAvatar.jsx";
 import ProviderSwitch from "./ProviderSwitch.jsx";
+import Markdown from "../workspace/Markdown.jsx";
 
 /**
  * Página principal minimalista (Fase 1 del rediseño).
@@ -170,7 +171,7 @@ export default function HomeAgent({ user, onLogout, onOpenClients, avatarVariant
             <div className="home-conversation" ref={logRef}>
               {messages.map((m, i) => (
                 <div key={i} className={`msg ${m.role}`}>
-                  <div className={`bubble ${m.role}`}>{m.content}</div>
+                  <div className={`bubble ${m.role}`}>{m.role === "assistant" ? <Markdown text={m.content} /> : m.content}</div>
                   {m.role === "assistant" && m.model && (
                     <div className="msg-meta">vía {m.provider} · {m.model}</div>
                   )}

@@ -1,6 +1,9 @@
 import { getClient, getModel, jsonModeEnabled } from "./providers.js";
+import { getRuntimeParams } from "./configuration/aiConfigurationService.js";
+import { addUsage } from "./usage.js";
 import { getHistory, getContract, getPoliciesText, saveFindings } from "./dataStore.js";
-import { assess } from "./analysis.js";
+import { assess, buildHeuristicFindings } from "./analysis.js";
+import { syncAiFollowUps } from "./recovery/followUpService.js";
 
 const AGENT_SYSTEM_PROMPT = `You are the Renewal & Retention Agent for a utilities/energy company.
 Your mission: identify customer deterioration and recommend compliant retention actions.
@@ -12,6 +15,10 @@ Analyze them and respond with a single JSON object with EXACTLY this shape:
   "status": "Stable" | "Warning" | "Critical",
   "priority": "Low" | "Medium" | "High",
   "summary": string,                         // 1-2 sentence portfolio-manager summary
+  "executive_summary": string,               // Customer-Success exec summary: current health, what changed, why, and what to do next
+  "risk_summary": [                          // the most important business risks, most important first
+    { "domain": string, "risk": string, "severity": "high" | "medium" | "low" }
+  ],
   "root_cause": {
     "explanation": string,                   // why is this customer deteriorating
     "evidence": string[],                    // concrete data points from the history
@@ -36,7 +43,7 @@ Analyze them and respond with a single JSON object with EXACTLY this shape:
 }
 
 Rules:
-- Ground every finding in the provided data; cite clause ids (e.g. B-2) and policy ids (e.g. BP-3) where relevant.
+- Ground every finding in the provided data; when citing contract clauses or policies always write the id followed by a brief plain-language description in parentheses, e.g. "E-1 (escalación a AM y Billing Team en 48 h)" or "BP-3 (disputas deben resolverse en 15 días hábiles)". Never use bare ids without the description — a reader unfamiliar with the contract must understand the citation without looking it up.
 - Never invent facts not supported by the inputs.
 - Recommendations must respect the contract's commercial restrictions and the retention policy.
 - Output ONLY the JSON object, no prose.
@@ -91,7 +98,7 @@ function buildUserPrompt(history, contract, policiesText) {
  * persists them to disk. Falls back to heuristic-only findings if the model
  * call fails for a reason other than a missing key.
  */
-export async function analyzeCustomer(id) {
+export async function analyzeCustomer(id, lang = "es") {
   const history = getHistory(id);
   if (!history) throw new Error(`Unknown customer: ${id}`);
 
@@ -101,28 +108,43 @@ export async function analyzeCustomer(id) {
 
   const client = getClient();
   const model = getModel();
+  const langDirective = `\n\nLanguage: write ALL natural-language fields (summary, executive_summary, risk_summary[].risk, root_cause.*, contract_review.*, policy_review.*, recommendations.*) in ${lang === "en" ? "English" : "Spanish"}. Keep JSON keys, clause ids and policy ids unchanged.`;
   const messages = [
-    { role: "system", content: AGENT_SYSTEM_PROMPT },
+    { role: "system", content: AGENT_SYSTEM_PROMPT + langDirective },
     { role: "user", content: buildUserPrompt(history, contract, policiesText) },
   ];
 
+  const runtime = getRuntimeParams(); // EPIC-09: parámetros configurables aplicados a la llamada real
+  const LLM_TIMEOUT_MS = 45000;
+  function withTimeout(promise) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("LLM timeout (45s)")), LLM_TIMEOUT_MS)),
+    ]);
+  }
+
   let completion;
   try {
-    completion = await client.chat.completions.create({
+    completion = await withTimeout(client.chat.completions.create({
       model,
+      ...runtime,
       ...(jsonModeEnabled() ? { response_format: { type: "json_object" } } : {}),
       messages,
-    });
+    }));
   } catch (err) {
     // Retry without JSON mode for proxies that reject response_format.
-    if (jsonModeEnabled()) {
-      completion = await client.chat.completions.create({ model, messages });
+    if (jsonModeEnabled() && !err.message.includes("timeout")) {
+      completion = await withTimeout(client.chat.completions.create({ model, ...runtime, messages }));
     } else {
       throw err;
     }
   }
+  addUsage(model, completion?.usage);
 
   const raw = completion.choices[0]?.message?.content ?? "{}";
+  if (completion.choices[0]?.finish_reason === "length") {
+    throw new Error("El modelo cortó la respuesta por límite de tokens. Aumenta maxTokens en la configuración de IA.");
+  }
   const findings = parseJson(raw);
   if (!findings) throw new Error("El modelo devolvió un JSON inválido.");
 
@@ -133,5 +155,15 @@ export async function analyzeCustomer(id) {
   findings.customer_id = history.customer_id;
   findings.customer_name = history.customer_name;
 
-  return saveFindings(id, findings);
+  // Garantiza los campos de inteligencia nuevos aunque el modelo los omita.
+  const fb = buildHeuristicFindings(history);
+  if (!findings.executive_summary) findings.executive_summary = fb.executive_summary;
+  if (!Array.isArray(findings.risk_summary)) findings.risk_summary = fb.risk_summary;
+
+  // Marca explícitamente como análisis LLM completo (limpia el flag heurístico).
+  findings.heuristic_only = false;
+
+  const saved = saveFindings(id, findings);
+  syncAiFollowUps(id, findings.recommendations?.immediate ?? []);
+  return saved;
 }

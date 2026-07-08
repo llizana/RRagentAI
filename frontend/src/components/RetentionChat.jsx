@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { chat, getAnalysis, getCustomer } from "../api.js";
 import BubuAvatar from "./BubuAvatar.jsx";
+import Markdown from "../workspace/Markdown.jsx";
 
 const SUGGESTIONS = [
   "¿Por qué está en riesgo este cliente?",
@@ -128,7 +129,7 @@ export default function RetentionChat({ customerId, onBack, avatarVariant = 2 })
             )}
             {messages.map((m, i) => (
               <div key={i} className={`msg ${m.role}`}>
-                <div className={`bubble ${m.role}`}>{m.content}</div>
+                <div className={`bubble ${m.role}`}>{m.role === "assistant" ? <Markdown text={m.content} /> : m.content}</div>
                 {m.role === "assistant" && m.model && (
                   <div className="msg-meta">vía {m.provider} · {m.model}</div>
                 )}
