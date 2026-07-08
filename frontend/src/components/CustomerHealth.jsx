@@ -99,8 +99,11 @@ export default function CustomerHealth({ customerId, onOpenChat, onBack }) {
         <section className="card">
           <h3>Timeline</h3>
           <ul className="timeline">
-            {history.timeline.map((e, i) => {
-              const future = (e.timestamp ?? "").slice(0, 10) > (history.as_of ?? "");
+            {[...(history.timeline ?? [])].sort((a, b) =>
+              (a.timestamp ?? "").localeCompare(b.timestamp ?? "")
+            ).map((e, i) => {
+              const today  = new Date().toISOString().slice(0, 10);
+              const future = (e.timestamp ?? "").slice(0, 10) > today;
               return (
                 <li key={e.event_id ?? i} className={future ? "t-future" : ""}>
                   <span className="t-date">{(e.timestamp ?? e.date ?? "").slice(0, 10)}</span>

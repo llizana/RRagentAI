@@ -11,18 +11,30 @@ const VIEW_LABEL = {
  * @param {string} path  ruta, ej. "/", "/cliente/abc", "/cliente/abc/facturacion"
  * @param {(type, props?, key?) => void} open  abridor de ventanas del Workspace
  */
-export function navigate(path, open) {
+export function navigate(path, open, resolveName) {
   const clean = String(path || "").trim().replace(/\/+$/, "") || "/";
   if (clean === "/") return open("clientes");
 
   const m = clean.match(/^\/cliente\/([a-z0-9-]+)(?:\/([a-z]+))?$/i);
   if (!m) return;
-  const [, id, view] = m;
+  const [, rawId, view] = m;
+
+  // Normaliza a ID canónico (el resolveName ya hace búsqueda case-insensitive)
+  const name = resolveName?.(rawId);
+  const id = rawId; // el backend ya resuelve case-insensitive
 
   // Raíz del cliente o tabs que viven en el detalle → ventana de detalle.
+  // Siempre resetea a "Resumen" para no heredar el tab anterior si la ventana ya estaba abierta.
   if (!view || view === "detalle" || view === "resumen") {
-    return open("detalle", { id }, `detalle:${id}`);
+    return open("detalle", { id, initialTab: "Resumen", ...(name ? { title: name } : {}) }, `detalle:${id}`);
+  }
+  if (view === "acciones") {
+    return open("detalle", { id, initialTab: "Acciones", ...(name ? { title: name } : {}) }, `detalle:${id}`);
+  }
+  if (view === "analisis") {
+    return open("detalle", { id, initialTab: "Análisis", ...(name ? { title: name } : {}) }, `detalle:${id}`);
   }
   // Paneles de datos (pizarra).
-  return open("data", { id, view, title: `${VIEW_LABEL[view] ?? view} · ${id}` }, `data:${view}:${id}`);
+  const viewLabel = VIEW_LABEL[view] ?? view;
+  return open("data", { id, view, title: name ? `${viewLabel} · ${name}` : `${viewLabel} · ${id}` }, `data:${view}:${id}`);
 }

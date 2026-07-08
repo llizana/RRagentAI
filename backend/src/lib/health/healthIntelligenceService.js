@@ -1,4 +1,4 @@
-import { getHistory, saveFindings } from "../dataStore.js";
+import { getHistory, getFindings, saveFindings } from "../dataStore.js";
 import { buildHeuristicFindings } from "../analysis.js";
 import { evaluateCustomerHealth } from "./healthEvaluationService.js";
 import { analyzeCustomer } from "../agent.js";
@@ -33,8 +33,13 @@ export function evaluateIntelligence(customerId, source = EvaluationSource.SYSTE
   if (!history) return null;
   // Pasos 2-4 + persistir record y timeline.
   const record = evaluateCustomerHealth(customerId, source);
-  // Pasos 5-6: findings + recomendaciones (heurísticos) + persistir (paso 7).
-  const findings = saveFindings(customerId, buildHeuristicFindings(history));
+  // Pasos 5-6: findings heurísticos SOLO si no hay un análisis LLM vigente.
+  // Si ya existe un análisis completo (heuristic_only !== true), lo preservamos.
+  const existing = getFindings(customerId);
+  const hasLLM   = existing && existing.heuristic_only !== true;
+  const findings = hasLLM
+    ? existing
+    : saveFindings(customerId, buildHeuristicFindings(history));
   // EPIC-05: proyección operativa — la cola se refresca tras cada evaluación.
   refreshQueueEntry(customerId);
   // EPIC-07: evento de actividad de plataforma (observabilidad).

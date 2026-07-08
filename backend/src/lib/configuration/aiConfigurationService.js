@@ -1,4 +1,5 @@
-import { readDomain, writeDomain, readText, writeText } from "./configStore.js";
+import { readDomain, writeDomain } from "./configStore.js";
+import { PromptTemplate } from "../../db/index.js";
 
 /**
  * AI Configuration Service (EPIC-09 · STORY-03).
@@ -8,7 +9,8 @@ import { readDomain, writeDomain, readText, writeText } from "./configStore.js";
  * NO ejecuta inferencia (eso es responsabilidad del AI Agent). Arquitectura
  * provider-independent: añadir proveedores no requiere tocar lógica de negocio.
  * Los cambios aplican a peticiones de IA futuras. Persistencia vía Configuration
- * Repository; las plantillas de prompt se guardan en archivos independientes.
+ * Repository (JSON); las plantillas de prompt viven en MongoDB con el mismo
+ * patrón write-behind cache que el resto de los datos de cliente (dataStore.js).
  */
 
 const FILE = "ai-configuration.json";
@@ -19,7 +21,7 @@ export const PROMPT_IDS = ["findings", "recommendations", "executive-summary"];
 export const DEFAULT_AI_CONFIG = Object.freeze({
   provider: { provider: "openai", endpoint: "", apiVersion: "", organization: "" },
   model: { defaultModel: "gpt-4o-mini", fallbackModel: "gpt-4o-mini" },
-  runtime: { temperature: 0.7, maxTokens: 4096, topP: 1, presencePenalty: 0, frequencyPenalty: 0, timeoutSeconds: 60, retryAttempts: 1 },
+  runtime: { temperature: 0.7, maxTokens: 8192, topP: 1, presencePenalty: 0, frequencyPenalty: 0, timeoutSeconds: 60, retryAttempts: 1 },
   features: { findings: true, recommendations: true, executiveSummary: true, policyEvaluation: true, rootCauseAnalysis: false },
 });
 
@@ -32,7 +34,38 @@ export const DEFAULT_PROMPTS = Object.freeze({
 const isNum = (n) => typeof n === "number" && Number.isFinite(n);
 const isInt = (n) => Number.isInteger(n);
 const inRange = (n, lo, hi) => isNum(n) && n >= lo && n <= hi;
-const promptFile = (id) => `prompts/${id}.md`;
+
+// ── Prompts: cache en memoria + MongoDB (write-behind, igual que dataStore.js) ─
+
+const promptCache = new Map(); // prompt_id → content
+
+/** Escribe en MongoDB sin bloquear al caller. Errores van a stderr. */
+function mongoWrite(promise) {
+  promise.catch((err) => console.error("[DB] write error:", err.message));
+}
+
+/** Carga las plantillas de prompt desde MongoDB al cache. Llamar una vez al boot. */
+export async function loadPrompts() {
+  promptCache.clear();
+  try {
+    const docs = await PromptTemplate.find({}).lean();
+    for (const doc of docs) promptCache.set(doc.prompt_id, doc.content);
+  } catch (err) {
+    console.error("[DB] No se pudieron cargar los prompts:", err.message);
+  }
+  return promptCache.size;
+}
+
+function writePrompt(id, content) {
+  promptCache.set(id, content);
+  mongoWrite(
+    PromptTemplate.findOneAndUpdate(
+      { prompt_id: id },
+      { $set: { content } },
+      { upsert: true }
+    )
+  );
+}
 
 /** Valida la configuración de IA (incluye prompts si vienen). Devuelve errores. */
 export function validateAIConfiguration(cfg) {
@@ -74,7 +107,7 @@ export function validateAIConfiguration(cfg) {
 
 function readPrompts() {
   const out = {};
-  for (const id of PROMPT_IDS) out[id] = readText(promptFile(id), DEFAULT_PROMPTS[id]);
+  for (const id of PROMPT_IDS) out[id] = promptCache.get(id) ?? DEFAULT_PROMPTS[id];
   return out;
 }
 
@@ -116,21 +149,21 @@ export function getAIDomain() {
 
 /**
  * Valida y persiste la configuración de IA. Las plantillas de prompt (si vienen
- * en `cfg.prompts`) se guardan en archivos independientes. Lanza 400 con errores
- * si es inválida (no persiste nada).
+ * en `cfg.prompts`) se guardan en MongoDB. Lanza 400 con errores si es inválida
+ * (no persiste nada).
  */
 export function saveAIConfiguration(cfg, updatedBy = "admin") {
   const errors = validateAIConfiguration(cfg);
   if (errors.length) throw Object.assign(new Error("Invalid AI configuration"), { status: 400, errors });
   const { prompts, ...core } = cfg;
   writeDomain(FILE, core, updatedBy);
-  if (prompts) for (const [id, content] of Object.entries(prompts)) writeText(promptFile(id), content);
+  if (prompts) for (const [id, content] of Object.entries(prompts)) writePrompt(id, content);
   return getAIDomain();
 }
 
 /** Restaura defaults de configuración y de todas las plantillas de prompt. */
 export function resetAIConfiguration(updatedBy = "system") {
   writeDomain(FILE, structuredClone(DEFAULT_AI_CONFIG), updatedBy);
-  for (const id of PROMPT_IDS) writeText(promptFile(id), DEFAULT_PROMPTS[id]);
+  for (const id of PROMPT_IDS) writePrompt(id, DEFAULT_PROMPTS[id]);
   return getAIDomain();
 }

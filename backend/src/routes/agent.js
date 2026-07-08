@@ -25,6 +25,20 @@ router.post("/run", async (_req, res) => {
   res.json({ analyzed: results.filter((r) => r.ok).length, results, watchlist: buildWatchlist() });
 });
 
+// Analyze a single customer on demand.
+router.post("/:customerId/analyze", async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) {
+    return res.status(500).json({ error: "Falta OPENAI_API_KEY en el entorno del backend." });
+  }
+  try {
+    const findings = await analyzeCustomer(req.params.customerId);
+    res.json({ ok: true, status: findings.status, priority: findings.priority });
+  } catch (err) {
+    console.error(`Error analizando ${req.params.customerId}:`, err.message);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // Current prioritized watchlist (heuristic + persisted findings).
 router.get("/watchlist", (_req, res) => {
   res.json({ watchlist: buildWatchlist() });

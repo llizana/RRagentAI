@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useT } from "../i18n.jsx";
 
-const WIN_ICON = { bubu: "✦", clientes: "▤", detalle: "◫", data: "▦", config: "⚙" };
+const WIN_ICON = { clientes: "▤", detalle: "◫", data: "▦", config: "⚙" };
 const svgProps = { viewBox: "0 0 16 16", width: 12, height: 12, fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" };
 
 /**
@@ -65,7 +65,7 @@ export default function Window({ win, dockW = 360, dockLeft = 0, scale = 1, onFo
     <div className={`win win-${win.type}${win.maximized ? " win-max" : ""}${win.dock ? " win-dock" : ""}`} style={style} onMouseDown={() => onFocus(win.id)}>
       <div className="win-head" onMouseDown={startDrag} onDoubleClick={() => onToggleMax(win.id)}>
         <span className="win-head-l">
-          <span className="win-ic">{WIN_ICON[win.type] ?? "▢"}</span>
+          {WIN_ICON[win.type] && <span className="win-ic">{WIN_ICON[win.type]}</span>}
           <span className="win-title">{win.title}</span>
         </span>
         <div className="win-ctrls">

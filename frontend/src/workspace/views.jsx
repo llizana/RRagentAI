@@ -1,28 +1,25 @@
 /** Vistas reutilizables del detalle del cliente (tabs y ventanas de datos). */
+import { useState, useRef } from "react";
 import { useT } from "../i18n.jsx";
+export { fmtMoney, fmtM, reliableDecline, riskScore, monthLabel, periodShort } from "./viewUtils.js";
+import { fmtMoney, reliableDecline, monthLabel, periodShort } from "./viewUtils.js";
 
-export const fmtMoney = (n) => (typeof n === "number" ? `$${n.toLocaleString("en-US")}` : "—");
-export const fmtM = (n) => (typeof n === "number" ? `$${(n / 1_000_000).toFixed(2)}M` : "—");
-
-export function reliableDecline(rollup = []) {
-  const pts = rollup.filter((r) => r.reliable && typeof r.consumed === "number");
-  if (pts.length < 2) return 0;
-  return Math.round(((pts[0].consumed - pts[pts.length - 1].consumed) / pts[0].consumed) * 100);
+function relTime(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return "ahora";
+  if (diff < 3600000) return `${Math.floor(diff / 60000)} min`;
+  if (diff < 86400000) return `${Math.floor(diff / 3600000)} h`;
+  return `${Math.floor(diff / 86400000)} d`;
 }
 
-export function riskScore(assessment) {
-  const base = assessment?.status === "Critical" ? 82 : assessment?.status === "Warning" ? 55 : 28;
-  const sig = (assessment?.signals ?? []).filter((s) => s.severity !== "low").length;
-  return Math.min(99, base + sig * 3);
-}
-
-const IMPACT = { positive: "▲", negative: "▼", neutral: "■" };
+const IMPACT = {
+  positive: <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor" aria-hidden="true"><path d="M8 3L14 13H2L8 3Z"/></svg>,
+  negative: <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor" aria-hidden="true"><path d="M8 13L2 3H14L8 13Z"/></svg>,
+  neutral:  <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor" aria-hidden="true"><rect x="3" y="6" width="10" height="4" rx="1"/></svg>,
+};
 
 /* ---------- Consumo (gráfico de líneas) ---------- */
-const MES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-export const monthLabel = (p) => MES[(Number(String(p ?? "").slice(5, 7)) || 0) - 1] ?? String(p ?? "").slice(5);
 const monthYear = (p) => `${monthLabel(p)} ${String(p ?? "").slice(0, 4)}`;
-export const periodShort = (p) => `${monthLabel(p)} '${String(p ?? "").slice(2, 4)}`;
 
 /** Mini gráfico de barras con escala y meses (preview en la tarjeta de Consumo). */
 export function MiniBarChart({ rollup = [], unit = "" }) {
@@ -190,14 +187,18 @@ export function SoporteView({ support }) {
 
 /* ---------- Timeline ---------- */
 export function TimelineView({ timeline = [], asOf }) {
+  const sorted = [...timeline].sort((a, b) =>
+    (a.timestamp ?? "").localeCompare(b.timestamp ?? "")
+  );
   return (
     <ul className="dv-timeline">
-      {timeline.map((e, i) => {
-        const future = (e.timestamp ?? "").slice(0, 10) > (asOf ?? "");
+      {sorted.map((e, i) => {
+        const today  = new Date().toISOString().slice(0, 10);
+        const future = (e.timestamp ?? "").slice(0, 10) > today;
         return (
           <li key={e.event_id ?? i} className={future ? "fut" : ""}>
             <span className="t-date">{(e.timestamp ?? "").slice(0, 10)}</span>
-            <span className={`t-impact imp-${e.impact ?? "neutral"}`}>{IMPACT[e.impact] ?? "■"}</span>
+            <span className={`t-impact imp-${e.impact ?? "neutral"}`}>{IMPACT[e.impact] ?? IMPACT.neutral}</span>
             <span className={`t-domain d-${(e.domain ?? "").toLowerCase()}`}>{e.domain}</span>
             <span className="t-event">{e.title}{future && <em className="t-scheduled"> · programado</em>}</span>
           </li>
@@ -232,7 +233,7 @@ export function ProvisioningView({ history, contract }) {
         <div className="pv-grid">
           <div><span>Producto</span><b>{c.product ?? "—"}</b></div>
           <div><span>Plan tarifario</span><b>{c.rate_plan ?? "—"}</b></div>
-          <div><span>Vigencia</span><b>{c.start_date} → {c.end_date}</b></div>
+          <div><span>Vigencia</span><b>{c.start_date?.slice(0, 10) ?? "—"} → {c.end_date?.slice(0, 10) ?? "—"}</b></div>
           <div><span>Valor anual</span><b>{fmtMoney(c.annual_value)}</b></div>
           <div><span>ID contrato</span><b>{c.contract_id ?? "—"}</b></div>
         </div>
@@ -325,6 +326,211 @@ export function AnalisisView({ findings }) {
       <AnalBlock title="Acciones inmediatas" items={rec.immediate} />
       <AnalBlock title="Corto plazo" items={rec.short_term} />
       <AnalBlock title="Renovación" items={rec.renewal} />
+    </div>
+  );
+}
+const CheckIcon = () => (
+  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="currentColor" fillOpacity="0.15"/>
+    <path d="M3.5 8l3 3L12.5 5"/>
+  </svg>
+);
+const BoxIcon = () => (
+  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="1.5" y="1.5" width="13" height="13" rx="3"/>
+  </svg>
+);
+
+const NoteIcon = () => (
+  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M13 2H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2l3 2 3-2h2a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z"/>
+  </svg>
+);
+
+function CheckList({ title, items }) {
+  const [checked, setChecked] = useState({});
+  const [custom, setCustom] = useState([]);
+  const [adding, setAdding] = useState(false);
+  const [input, setInput] = useState("");
+  const [editIdx, setEditIdx] = useState(null);
+  const [editText, setEditText] = useState("");
+  const [notes, setNotes] = useState({});       // { [i]: [{text, ts}] }
+  const [openNote, setOpenNote] = useState(null);
+  const [noteInput, setNoteInput] = useState("");
+  const inputRef = useState(null);
+  const editRef = useState(null);
+  const noteInputRef = useRef(null);
+  const allItems = [...(items ?? []), ...custom];
+  const toggle = (i) => setChecked((prev) => ({ ...prev, [i]: !prev[i] }));
+  const done = allItems.filter((_, i) => checked[i]).length;
+
+  function openAdd() { setAdding(true); setTimeout(() => inputRef[0]?.focus(), 0); }
+  function commit() {
+    const text = input.trim();
+    if (text) setCustom((prev) => [...prev, text]);
+    setInput(""); setAdding(false);
+  }
+  function onKey(e) {
+    if (e.key === "Enter") { e.preventDefault(); commit(); }
+    if (e.key === "Escape") { setInput(""); setAdding(false); }
+  }
+  function startEdit(e, customIdx, text) {
+    e.stopPropagation();
+    setEditIdx(customIdx); setEditText(text);
+    setTimeout(() => { editRef[0]?.focus(); editRef[0]?.select(); }, 0);
+  }
+  function commitEdit(customIdx) {
+    const text = editText.trim();
+    if (text) setCustom((prev) => prev.map((t, j) => j === customIdx ? text : t));
+    setEditIdx(null);
+  }
+  function onEditKey(e, customIdx) {
+    if (e.key === "Enter") { e.preventDefault(); commitEdit(customIdx); }
+    if (e.key === "Escape") setEditIdx(null);
+  }
+  function toggleNote(e, i) {
+    e.stopPropagation();
+    const opening = openNote !== i;
+    setOpenNote(opening ? i : null);
+    setNoteInput("");
+    if (opening) setTimeout(() => noteInputRef.current?.focus(), 50);
+  }
+  function addNote(i) {
+    const text = noteInput.trim();
+    if (!text) return;
+    setNotes((prev) => ({ ...prev, [i]: [...(prev[i] ?? []), { text, ts: Date.now() }] }));
+    setNoteInput("");
+    setTimeout(() => noteInputRef.current?.focus(), 0);
+  }
+  function noteKey(e, i) {
+    if (e.key === "Enter") { e.preventDefault(); addNote(i); }
+    if (e.key === "Escape") setOpenNote(null);
+  }
+  function deleteNote(e, itemIdx, noteIdx) {
+    e.stopPropagation();
+    setNotes((prev) => ({ ...prev, [itemIdx]: prev[itemIdx].filter((_, j) => j !== noteIdx) }));
+  }
+
+  return (
+    <div className="accion-block">
+      <h5 className="accion-title">
+        {title}
+        {done > 0 && <span className="accion-progress">{done}/{allItems.length}</span>}
+      </h5>
+      <ul className="accion-list">
+        {allItems.map((item, i) => {
+          const isCustom = i >= (items?.length ?? 0);
+          const customIdx = isCustom ? i - (items?.length ?? 0) : -1;
+          const isEditing = isCustom && editIdx === customIdx;
+          const text = typeof item === "object" ? `${item.clause ?? ""} ${item.detail ?? ""}`.trim() : item;
+          const itemNotes = notes[i] ?? [];
+          const isNoteOpen = openNote === i;
+          return (
+            <li key={i} className={`accion-item${checked[i] ? " accion-done" : ""}${isEditing ? " accion-editing" : ""}${isNoteOpen ? " accion-note-open" : ""}`}>
+              <div className="accion-row">
+                <button className="accion-check" aria-label={checked[i] ? "Desmarcar acción" : "Marcar como hecha"} onClick={() => !isEditing && toggle(i)}>
+                  {checked[i] ? <CheckIcon /> : <BoxIcon />}
+                </button>
+                {isEditing ? (
+                  <input
+                    ref={(el) => { editRef[0] = el; }}
+                    className="accion-edit-input"
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    onKeyDown={(e) => onEditKey(e, customIdx)}
+                    onBlur={() => commitEdit(customIdx)}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                ) : (
+                  <span className="accion-text" onClick={(e) => !isEditing && toggleNote(e, i)} onDoubleClick={isCustom ? (e) => startEdit(e, customIdx, text) : undefined}>{text}</span>
+                )}
+                <button
+                  className={`accion-note-btn${isNoteOpen ? " active" : ""}${itemNotes.length ? " has-notes" : ""}`}
+                  aria-label="Notas de seguimiento"
+                  onClick={(e) => toggleNote(e, i)}
+                >
+                  <NoteIcon />
+                  {itemNotes.length > 0 && <span className="accion-note-badge">{itemNotes.length}</span>}
+                </button>
+                {isCustom && !isEditing && (
+                  <button className="accion-del" aria-label="Eliminar" onClick={(e) => { e.stopPropagation(); setCustom((prev) => prev.filter((_, j) => j !== customIdx)); }}>
+                    <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                  </button>
+                )}
+              </div>
+              {isNoteOpen && (
+                <div className="accion-note-thread" onClick={(e) => e.stopPropagation()}>
+                  {itemNotes.length > 0 && (
+                    <ul className="accion-note-list">
+                      {[...itemNotes].reverse().map((n, ni) => {
+                        const realIdx = itemNotes.length - 1 - ni;
+                        return (
+                          <li key={ni} className="accion-note-entry">
+                            <span className="accion-note-dot" aria-hidden="true" />
+                            <span className="accion-note-text">{n.text}</span>
+                            <span className="accion-note-time">{relTime(n.ts)}</span>
+                            <button className="accion-note-del" aria-label="Eliminar nota" onClick={(e) => deleteNote(e, i, realIdx)}>
+                              <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  <div className="accion-note-add-row">
+                    <input
+                      ref={noteInputRef}
+                      className="accion-note-input"
+                      value={noteInput}
+                      onChange={(e) => setNoteInput(e.target.value)}
+                      onKeyDown={(e) => noteKey(e, i)}
+                      placeholder="Añade una nota de seguimiento…"
+                    />
+                    <button
+                      className="accion-note-submit"
+                      onClick={() => addNote(i)}
+                      disabled={!noteInput.trim()}
+                      aria-label="Guardar nota"
+                    >
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 8h12M9 4l4 4-4 4"/></svg>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {adding ? (
+        <div className="accion-add-row">
+          <span className="accion-add-icon" aria-hidden="true"><BoxIcon /></span>
+          <input
+            ref={(el) => { inputRef[0] = el; }}
+            className="accion-inline-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={onKey}
+            onBlur={commit}
+            placeholder="Escribe la acción y presiona Enter…"
+          />
+        </div>
+      ) : (
+        <button className="accion-add-trigger" onClick={openAdd}>
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M8 2v12M2 8h12"/></svg>
+          Agregar acción
+        </button>
+      )}
+    </div>
+  );
+}
+export function AccionesView({ findings }) {
+  if (!findings) return <p className="muted">Sin análisis de la IA. Ejecuta la revisión del portafolio.</p>;
+  const rec = findings.recommendations ?? {};
+  return (
+    <div className="dv">
+      <CheckList title="Acciones inmediatas" items={rec.immediate} />
+      <CheckList title="Corto plazo" items={rec.short_term} />
+      <CheckList title="Renovación" items={rec.renewal} />
     </div>
   );
 }

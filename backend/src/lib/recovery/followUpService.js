@@ -78,6 +78,7 @@ export function createFollowUp(customerId, data = {}) {
   const record = {
     id: randomUUID(),
     customerId,
+    source: data.source === "ai" ? "ai" : "user",
     relatedActivity: data.relatedActivity ?? null,
     title,
     description: String(data.description ?? "").trim(),
@@ -129,6 +130,31 @@ export function deleteFollowUp(followUpId) {
   if (next.length === list.length) return false;
   write(next);
   return true;
+}
+
+/**
+ * Sincroniza los follow-ups generados por IA para un cliente.
+ * Elimina los anteriores de source "ai" y crea los nuevos desde
+ * recommendations.immediate. Los items de source "user" no se tocan.
+ */
+export function syncAiFollowUps(customerId, immediateActions = []) {
+  const list = read();
+  const kept = list.filter((f) => !(f.customerId === customerId && f.source === "ai"));
+  const newItems = immediateActions.map((text) => ({
+    id: randomUUID(),
+    customerId,
+    source: "ai",
+    relatedActivity: null,
+    title: String(text).trim(),
+    description: "",
+    dueDate: null,
+    assignedExecutive: null,
+    status: FollowUpStatus.PLANNED,
+    completionDate: null,
+    notes: "",
+    createdAt: new Date().toISOString(),
+  }));
+  write([...kept, ...newItems]);
 }
 
 /** Limpia el almacén (solo para pruebas). */

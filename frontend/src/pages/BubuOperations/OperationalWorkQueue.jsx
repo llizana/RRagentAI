@@ -7,7 +7,7 @@ import QueueFilters from "../../components/workqueue/QueueFilters.jsx";
 import WorkQueueTable from "../../components/workqueue/WorkQueueTable.jsx";
 import * as api from "../../services/workQueueApi.js";
 
-const PRIORITY_FILTERS = ["critical", "high", "medium", "low"];
+const PRIORITY_FILTERS = { alta: ["critical", "high"], media: ["medium"], baja: ["low"] };
 
 /**
  * Operational Work Queue Workspace (EPIC-05 · STORY-04).
@@ -40,10 +40,12 @@ export default function OperationalWorkQueue() {
   }
   useEffect(() => { reload(); }, []);
 
+  const isAssigned = (e) => !!(e.assignedExecutive || e.portfolioOwner);
+
   const filtered = entries.filter((e) => {
-    if (filter === "assigned" && !e.assignedExecutive) return false;
-    if (filter === "unassigned" && e.assignedExecutive) return false;
-    if (PRIORITY_FILTERS.includes(filter) && String(e.priority).toLowerCase() !== filter) return false;
+    if (filter === "assigned" && !isAssigned(e)) return false;
+    if (filter === "unassigned" && isAssigned(e)) return false;
+    if (PRIORITY_FILTERS[filter] && !PRIORITY_FILTERS[filter].includes(String(e.priority).toLowerCase())) return false;
     const q = search.trim().toLowerCase();
     if (q && !`${e.customerName} ${e.customerId}`.toLowerCase().includes(q)) return false;
     return true;

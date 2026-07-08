@@ -17,8 +17,87 @@ const RATE_PLANS = ["Industrial Tier A", "Commercial Flex", "Fixed 12M", "Indexe
 const AMS = ["John Smith", "Maria Lopez", "Alex Brown", "Luis Perez", "Sofia Ramirez", "David Chen"];
 const ADDRESSES = ["Planta Norte", "Almacén Central", "Sede Corporativa", "Centro Logístico", "Sucursal Sur", "Nave Industrial 4"];
 
+const FIRST_NAMES = ["Carlos", "Ana", "Pedro", "Laura", "Jorge", "Valentina", "Andrés", "Camila", "Ricardo", "Diana", "Felipe", "Natalia", "Miguel", "Claudia", "Roberto"];
+const LAST_NAMES  = ["García", "Martínez", "López", "Rodríguez", "González", "Hernández", "Ramírez", "Torres", "Flores", "Díaz", "Morales", "Jiménez", "Vega", "Castro", "Ruiz"];
+const EXEC_TITLES = ["Gerente General", "Director de Operaciones", "VP de Operaciones", "CEO", "Director Ejecutivo"];
+const BILLING_TITLES = ["Jefe de Finanzas", "Gerente de Facturación", "Controller", "Jefe de Cuentas por Pagar", "Gerente Financiero"];
+const OPS_TITLES  = ["Gerente de Operaciones", "Jefe de Planta", "Supervisor de Operaciones", "Coordinador de Operaciones", "Gerente de Suministros"];
+const TECH_TITLES = ["Jefe de Mantenimiento", "Supervisor Técnico", "Ing. Instrumentación", "Coordinador de Servicios", "Jefe de Infraestructura"];
+const DOMAINS     = ["empresa.com", "corp.net", "group.co", "sa.com", "ltda.co"];
+
 const ri = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
 const pick = (a) => a[ri(0, a.length - 1)];
+
+/**
+ * Genera contactos deterministas para un cliente dado su seed (customer_id).
+ * Usar un seed simple para consistencia entre reinicios.
+ */
+export function generateContacts(customerId, accountManager) {
+  // Seed numérico desde el id para picks consistentes
+  const seed = [...String(customerId)].reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  const sp = (arr, offset) => arr[(seed + offset) % arr.length];
+  const domain = sp(DOMAINS, 0);
+  const toEmail = (name) => name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ".") + "@" + domain;
+  const toPhone = (offset) => `+57 ${300 + ((seed + offset) % 50)}-${String(1000000 + ((seed * offset + 7) % 9000000)).slice(0, 7)}`;
+
+  const exec   = { first: sp(FIRST_NAMES, 1), last: sp(LAST_NAMES, 2) };
+  const billing = { first: sp(FIRST_NAMES, 3), last: sp(LAST_NAMES, 4) };
+  const ops    = { first: sp(FIRST_NAMES, 5), last: sp(LAST_NAMES, 6) };
+  const tech   = { first: sp(FIRST_NAMES, 7), last: sp(LAST_NAMES, 8) };
+
+  return [
+    {
+      role: "executive_sponsor",
+      name: `${exec.first} ${exec.last}`,
+      title: sp(EXEC_TITLES, 1),
+      department: "Dirección General",
+      email: toEmail(`${exec.first} ${exec.last}`),
+      phone: toPhone(1),
+      reports_to: null,
+      notes: "Patrocinador ejecutivo del contrato. Contactar solo en escalaciones críticas o para decisiones de renovación estratégica.",
+    },
+    {
+      role: "billing_contact",
+      name: `${billing.first} ${billing.last}`,
+      title: sp(BILLING_TITLES, 3),
+      department: "Finanzas",
+      email: toEmail(`${billing.first} ${billing.last}`),
+      phone: toPhone(3),
+      reports_to: `${exec.first} ${exec.last}`,
+      notes: "Responsable de aprobación de pagos, disputas y notas de crédito. Puede autorizar pagos hasta $50,000; montos mayores requieren firma del sponsor ejecutivo.",
+    },
+    {
+      role: "operations_lead",
+      name: `${ops.first} ${ops.last}`,
+      title: sp(OPS_TITLES, 5),
+      department: "Operaciones",
+      email: toEmail(`${ops.first} ${ops.last}`),
+      phone: toPhone(5),
+      reports_to: `${exec.first} ${exec.last}`,
+      notes: "Coordina acceso a instalaciones, lectura de medidores y cortes programados. Punto de contacto para problemas operativos del suministro.",
+    },
+    {
+      role: "technical_contact",
+      name: `${tech.first} ${tech.last}`,
+      title: sp(TECH_TITLES, 7),
+      department: "Mantenimiento / Técnico",
+      email: toEmail(`${tech.first} ${tech.last}`),
+      phone: toPhone(7),
+      reports_to: `${ops.first} ${ops.last}`,
+      notes: "Punto de contacto para tickets técnicos, averías de medidor y coordinación de visitas de campo. Primer escalón antes de subir al gerente de operaciones.",
+    },
+    {
+      role: "account_manager",
+      name: accountManager,
+      title: "Account Manager",
+      department: "Ventas / Retención",
+      email: toEmail(accountManager),
+      phone: toPhone(9),
+      reports_to: "Gerente Comercial",
+      notes: "Responsable principal de la relación comercial, renovaciones y descuentos de retención. Coordina con todas las áreas del cliente.",
+    },
+  ];
+}
 const round = (n, step = 10) => Math.round(n / step) * step;
 
 export function slugify(name) {
@@ -211,6 +290,7 @@ export function generateMockHistory(name, asOf = "2026-06-18") {
     customer_id: account,
     customer_name: name,
     customer_profile: { segment, account_tier: tier, customer_since: customerSince, account_manager: am },
+    contacts: generateContacts(account, am),
     current_contract: { contract_id: contractId, product, rate_plan: ratePlan, start_date: startDate, end_date: renewalDate, annual_value: annualValue },
     contract_history: [
       { contract_id: prevContractId, start_date: addDays(startDate, -365), end_date: startDate, annual_value: round(annualValue * 0.95, 1000), term_months: 12 },

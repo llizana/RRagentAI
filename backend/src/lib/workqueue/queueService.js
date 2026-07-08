@@ -49,9 +49,9 @@ function writeQueueFile(entries) {
   return entries;
 }
 
-/** Un cliente entra a la cola si su intelligence indica que requiere atención. */
+/** Todo cliente con health record entra a la cola (BUBU monitorea todos). */
 function isEligible(record) {
-  return !!record && (record.status !== "Stable" || record.healthTrend === "deteriorating");
+  return !!record;
 }
 
 /** Resumen de recomendación, reutilizando los findings ya generados. */

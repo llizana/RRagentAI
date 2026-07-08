@@ -54,6 +54,9 @@ function write(list) {
   return list;
 }
 
+/** Todas las actividades de recuperación (para estadísticas de pipeline). */
+export function getAllActivities() { return read(); }
+
 /** Actividades de un cliente, de la más reciente a la más antigua. */
 export function listActivities(customerId) {
   return read()

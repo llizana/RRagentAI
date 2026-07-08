@@ -1,25 +1,32 @@
 import { useEffect, useState } from "react";
 import { getCustomer, getAnalysis } from "../api.js";
-import { TimelineView, AnalisisView, MiniBarChart, periodShort, reliableDecline, riskScore, fmtMoney } from "./views.jsx";
+import { TimelineView, AnalisisView, AccionesView, MiniBarChart, periodShort, reliableDecline, riskScore, fmtMoney } from "./views.jsx";
 import { useT } from "../i18n.jsx";
-import RecoveryActivities from "../components/recovery/RecoveryActivities.jsx";
-import FollowUpManagement from "../components/recovery/FollowUpManagement.jsx";
-import RecoveryValidation from "../components/recovery/RecoveryValidation.jsx";
 
-const PRIMARY = [["Resumen", "tab.summary"], ["Análisis", "tab.analysis"]];
+const PRIMARY = [["Resumen", "tab.summary"], ["Análisis", "tab.analysis"], ["Acciones", "tab.actions"]];
 const PIZARRA = ["consumo", "facturacion", "soporte", "timeline", "provisioning", "analisis", "evidencia"];
 
-export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
+export default function DetalleWindow({ id, onOpen, assignedTo, initialTab }) {
   const t = useT();
   const [data, setData] = useState(null);
   const [findings, setFindings] = useState(null);
-  const [tab, setTab] = useState("Resumen");
+  const [tab, setTab] = useState(initialTab ?? "Resumen");
+
+  useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    getCustomer(id).then(setData).catch((e) => setError(e.message));
-    // Sondea el análisis: el base (heurístico) llega al instante; si aún es
-    // heuristic_only, reintenta para captar la mejora del agente IA.
+    let cancelled = false;
+    // Retry up to 3 veces con backoff por si el backend aún está iniciando
+    const fetchCustomer = (attempt = 0) =>
+      getCustomer(id)
+        .then((d) => { if (!cancelled) setData(d); })
+        .catch((e) => {
+          if (cancelled) return;
+          if (attempt < 3) setTimeout(() => fetchCustomer(attempt + 1), 1500 * (attempt + 1));
+          else setError(e.message);
+        });
+    fetchCustomer();
     let tries = 0;
     const load = () =>
       getAnalysis(id)
@@ -33,7 +40,7 @@ export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
       if (++tries > 6) return clearInterval(timer);
       load();
     }, 12000);
-    return () => clearInterval(timer);
+    return () => { cancelled = true; clearInterval(timer); };
   }, [id]);
 
   if (error) return <div className="error">{error}</div>;
@@ -54,26 +61,37 @@ export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
   const slaBreaches = tickets.filter((t) => t.sla_breached).length;
   const meters = (dh.provisioning?.service_points ?? []).flatMap((sp) => sp.meters ?? []).length;
   const openData = (view) => onOpen?.("data", { id, view, title: `${t("panel." + view)} · ${history.customer_name}` }, `data:${view}:${id}`);
-  // Recovery Workspace (EPIC-06): la mejor acción siguiente proviene de las
-  // recomendaciones ya generadas por BUBU (no se recalcula nada).
   const nextBestAction = findings?.recommendations?.immediate?.[0] ?? findings?.recommendations?.short_term?.[0] ?? null;
 
   return (
     <div className="detw">
-      <div className="detw-top">
-        <div className="detw-title">
-          <strong>{history.customer_name}</strong>
-          <span className={`badge status-${assessment.status.toLowerCase()}`}>{assessment.status}</span>
-          <span className={`badge prio-${assessment.priority.toLowerCase()}`}>{assessment.priority}</span>
+      <div className="detw-header">
+        <div className="detw-id-card">
+          <div className="detw-title-name">
+            <strong>{history.customer_name}</strong>
+            <span className="detw-account-row">
+              <span className="muted small">{t("common.account_id")}:</span>
+              <span className="detw-account-chip">{id}</span>
+            </span>
+          </div>
+          <p className="muted small">{history.customer_profile.segment} · {history.customer_profile.account_tier} · AM {history.customer_profile.account_manager} · {t("detail.at", { date: history.as_of })}</p>
+          <p className="muted small">{t("recovery.assigned")}: <strong>{assignedTo || t("recovery.unassigned")}</strong></p>
         </div>
-        <div className="detw-score">
-          <span className="muted small">{t("detail.health_score")}</span>
-          <b className={scoreClass}>{score}</b>
-          <span className={`detw-risk ${scoreClass}`}>{score >= 75 ? t("risk.high") : score >= 50 ? t("risk.medium") : t("risk.low")}</span>
+
+        <div className="detw-status-card">
+          <div className="detw-metrics">
+            <span className="muted small">{t("detail.health_score")}</span>
+            <b className={`detw-score-num ${scoreClass}`}>{score}</b>
+            <span className={`wq-health wq-health-${String(assessment.status ?? "stable").toLowerCase()}`}>
+              {t(`wq.health.${String(assessment.status ?? "stable").toLowerCase()}`)}
+            </span>
+            <span className="muted small" style={{marginTop: "0.4rem"}}>{t("badge.prio.label")}</span>
+            <span className={`wq-prio wq-prio-${assessment.priority.toLowerCase()}`}>
+              {t(`wq.priority.${assessment.priority.toLowerCase()}`)}
+            </span>
+          </div>
         </div>
       </div>
-      <p className="muted small">{history.customer_profile.segment} · {history.customer_profile.account_tier} · AM {history.customer_profile.account_manager} · {t("detail.at", { date: history.as_of })}</p>
-      <p className="muted small detw-assigned">{t("recovery.assigned")}: <strong>{assignedTo || t("recovery.unassigned")}</strong></p>
 
       {onOpen && (
         <div className="detw-pizarra">
@@ -87,9 +105,9 @@ export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
         </div>
       )}
 
-      <div className="detw-tabs">
+      <div className="detw-tabs" role="tablist">
         {PRIMARY.map(([val, key]) => (
-          <button key={val} className={`tab-main${tab === val ? " active" : ""}`} onClick={() => setTab(val)}>{t(key)}</button>
+          <button key={val} role="tab" aria-selected={tab === val} className={`tab-main${tab === val ? " active" : ""}`} onClick={() => setTab(val)}>{t(key)}</button>
         ))}
       </div>
 
@@ -102,24 +120,24 @@ export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
             </div>
             <div className="ov-cards">
               <div className="card domain clickable" role="button" tabIndex={0} onClick={() => openData("provisioning")} onKeyDown={(e) => e.key === "Enter" && openData("provisioning")}>
-                <h4>{t("panel.provisioning")} <span className="card-go">→</span></h4>
+                <h4>{t("panel.provisioning")} <svg className="card-go" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></h4>
                 <p>{t("card.prov.renewal", { date: dh.provisioning?.renewal_date })}</p>
                 <p>{t("card.prov.days", { n: dh.provisioning?.days_to_renewal })}</p>
                 <p className="muted small">{t("card.prov.meters", { n: meters })} · {history.current_contract.product}</p>
               </div>
               <div className="card domain clickable" role="button" tabIndex={0} onClick={() => openData("consumo")} onKeyDown={(e) => e.key === "Enter" && openData("consumo")}>
-                <h4>{t("panel.consumo")} <span className="card-go">→</span></h4>
+                <h4>{t("panel.consumo")} <svg className="card-go" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></h4>
                 <MiniBarChart rollup={dh.consumption?.rollup_monthly} unit={dh.consumption?.unit} />
                 <p className="muted small">{t("card.consumo.caption", { range: consumoRange, unit: dh.consumption?.unit })}<b className="accent-red">-{decline}%</b> {t("card.consumo.reliable")}</p>
               </div>
               <div className="card domain clickable" role="button" tabIndex={0} onClick={() => openData("facturacion")} onKeyDown={(e) => e.key === "Enter" && openData("facturacion")}>
-                <h4>{t("panel.facturacion")} <span className="card-go">→</span></h4>
+                <h4>{t("panel.facturacion")} <svg className="card-go" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></h4>
                 <p>{t("card.fact.disputes", { n: openDisputes })}</p>
                 <p>{t("card.fact.overdue", { n: maxOverdue })}</p>
                 <p className="muted small">{t("card.fact.balance", { v: fmtMoney(billing.outstanding_balance) })}</p>
               </div>
               <div className="card domain clickable" role="button" tabIndex={0} onClick={() => openData("soporte")} onKeyDown={(e) => e.key === "Enter" && openData("soporte")}>
-                <h4>{t("panel.soporte")} <span className="card-go">→</span></h4>
+                <h4>{t("panel.soporte")} <svg className="card-go" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></h4>
                 <p>{t("card.sup.tickets", { n: critTickets })}</p>
                 <p title={t("card.sup.sla_tip")}>{t("card.sup.sla", { n: slaBreaches })}</p>
                 {dh.support?.csat_last != null && <p className="muted small">CSAT: {dh.support.csat_last} ({dh.support.csat_trend})</p>}
@@ -128,17 +146,16 @@ export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
 
             <div className="ov-two">
               <section className="card">
-                <h3>{t("analysis.title")} {findings?.heuristic_only && <span className="anal-pending">{t("analysis.pending")}</span>}</h3>
+                <h3>
+                  {t("analysis.title")}
+                  {findings?.heuristic_only && !findings?.root_cause?.explanation && !findings?.recommendations?.immediate?.length && (
+                    <span className="anal-pending">{t("analysis.pending")}</span>
+                  )}
+                </h3>
                 {findings ? (
                   <>
                     <p className="anal-summary">{findings.summary}</p>
                     {findings.root_cause?.explanation && <p className="muted small">{findings.root_cause.explanation}</p>}
-                    {findings.recommendations?.immediate?.length > 0 && (
-                      <>
-                        <h5>{t("analysis.immediate")}</h5>
-                        <ul className="ck">{findings.recommendations.immediate.slice(0, 3).map((a, i) => <li key={i}>✓ {a}</li>)}</ul>
-                      </>
-                    )}
                     <button className="link" onClick={() => setTab("Análisis")}>{t("analysis.see_full")}</button>
                   </>
                 ) : <p className="muted small">{t("analysis.none")}</p>}
@@ -149,13 +166,19 @@ export default function DetalleWindow({ id, onOpen, assignedTo, user }) {
                 <TimelineView timeline={history.timeline} asOf={history.as_of} />
               </section>
             </div>
-
-            <RecoveryActivities customerId={id} user={user} findings={findings} />
-            <FollowUpManagement customerId={id} user={user} />
-            <RecoveryValidation customerId={id} user={user} findings={findings} />
           </div>
         )}
-        {tab === "Análisis" && <AnalisisView findings={findings} />}
+        {tab === "Acciones" && <AccionesView findings={findings} />}
+        {tab === "Análisis" && (
+          <>
+            {findings?.heuristic_only && !findings?.root_cause?.explanation && (
+              <div className="anal-run-bar">
+                <span className="muted small">{t("analysis.pending_desc")}</span>
+              </div>
+            )}
+            <AnalisisView findings={findings} />
+          </>
+        )}
       </div>
     </div>
   );

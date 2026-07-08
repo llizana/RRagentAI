@@ -1,7 +1,7 @@
 import { useT } from "../../i18n.jsx";
 
 /** Filtros del work queue (STORY-04): prioridad + estado de asignación. */
-const FILTERS = ["all", "critical", "high", "medium", "low", "assigned", "unassigned"];
+const FILTERS = ["all", "alta", "media", "baja", "assigned", "unassigned"];
 
 export default function QueueFilters({ active, onChange }) {
   const t = useT();

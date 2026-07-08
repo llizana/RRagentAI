@@ -1,70 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { getCustomers, chat, createMockCustomer, getAnalysis, claimCustomer, releaseCustomer } from "../api.js";
+import { getCustomers, chat, claimCustomer, releaseCustomer } from "../api.js";
 import { navigate } from "./routes.js";
-import { logPoolActivity } from "../poolFeed.js";
 import Markdown from "./Markdown.jsx";
 import BubuAvatar from "../components/BubuAvatar.jsx";
 import { useLang } from "../i18n.jsx";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const fmtTime = (t) => new Date(t).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
-
-/** Icono de log/actividad (líneas con viñetas). */
-function LogIcon() {
-  return (
-    <svg className="log-svg" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5.5 4.2h7M5.5 8h7M5.5 11.8h7" />
-      <circle cx="3" cy="4.2" r="0.8" fill="currentColor" stroke="none" />
-      <circle cx="3" cy="8" r="0.8" fill="currentColor" stroke="none" />
-      <circle cx="3" cy="11.8" r="0.8" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-/** Icono del trace: reloj (historial) para tareas, documento para expedientes. */
-function TraceIcon({ kind }) {
-  if (kind === "create") {
-    return (
-      <svg className="trace-svg" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 1.7H4.5A1.5 1.5 0 0 0 3 3.2v9.6a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.7L9 1.7Z" />
-        <path d="M9 1.7v4h4" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="trace-svg" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="8" cy="8" r="6" />
-      <path d="M8 4.7V8l2.2 1.4" />
-    </svg>
-  );
-}
 
 const IDLE_MS = 15000;
-const HEARTBEAT_MS = 90000; // intervalo entre tareas de fondo (~1.5 min, ajustable)
-const TASK_LABELS = [
-  "Revisando nuevos clientes…",
-  "Buscando actualizaciones de consumo…",
-  "Recalculando riesgos del portfolio…",
-  "Analizando señales de facturación…",
-  "Actualizando watchlist…",
-];
-const STATE_LABEL = {
-  working: "Trabajando", thinking: "Pensando…", speaking: "Respondiendo",
-  sleeping: "Reposo", idle: "Activo",
-};
 
-export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioChange, activeCustomerId }) {
+export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioChange, activeCustomerId, openPanels = [], active = true, resolveName, resolveId }) {
   const { t, lang } = useLang();
   const [stats, setStats] = useState(null);
+  const [topCustomers, setTopCustomers] = useState([]);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [tasks, setTasks] = useState([]); // tareas en segundo plano
   const [pendingCreate, setPendingCreate] = useState(null); // { name } a confirmar
   const [creation, setCreation] = useState(null); // { name, steps:[{label,status}] }
-  const [traces, setTraces] = useState([]); // log de actividad de BUBU
-  const [showTraces, setShowTraces] = useState(false);
   const [greet, setGreet] = useState({ state: "loading", shown: "" }); // saludo dinámico
   const greetStarted = useRef(false);
   const [asleep, setAsleep] = useState(false);
@@ -85,13 +39,35 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
     return getCustomers()
       .then((d) => {
         const cs = d.customers;
+        const mine = cs.filter((c) => c.assigned_to === user);
         setStats({
-          atencion: cs.filter((c) => c.status !== "Stable").length,
-          criticos: cs.filter((c) => c.status === "Critical").length,
-          alerta: cs.filter((c) => c.status === "Warning").length,
-          renovaciones: cs.filter((c) => (c.days_to_renewal ?? 999) <= 240).length,
-          facturacion: cs.filter((c) => (c.signals ?? []).some((s) => s.domain === "Billing")).length,
+          atencion: mine.filter((c) => c.status !== "Stable").length,
+          criticos: mine.filter((c) => c.status === "Critical").length,
+          alerta: mine.filter((c) => c.status === "Warning").length,
+          renovaciones: mine.filter((c) => (c.days_to_renewal ?? 999) <= 240).length,
+          facturacion: mine.filter((c) => (c.signals ?? []).some((s) => s.domain === "Billing")).length,
+          total: mine.length,
         });
+        const SEV = { high: 3, critical: 3, medium: 2, low: 1 };
+        const urgency = (c) => {
+          const statusPts = c.status === "Critical" ? 1000 : c.status === "Warning" ? 500 : 0;
+          const sigPts = (c.signals ?? []).reduce((s, x) => s + (SEV[x.severity] ?? 1), 0) * 10;
+          const renewPts = Math.max(0, 365 - (c.days_to_renewal ?? 365));
+          return statusPts + sigPts + renewPts;
+        };
+        const urgentAll = [...mine]
+          .filter((c) => c.status === "Critical" || c.status === "Warning")
+          .sort((a, b) => urgency(b) - urgency(a));
+        const top3 = urgentAll.slice(0, 3);
+        const restClients = urgentAll.slice(3);
+        const urgent = [
+          ...top3.map((c) => {
+            const topSig = (c.signals ?? []).sort((a, b) => (SEV[b.severity] ?? 0) - (SEV[a.severity] ?? 0))[0];
+            return `- **${c.customer_name}** (id: ${c.id}) — ${c.status}, renovación en ${c.days_to_renewal ?? "??"} días${topSig ? `, señal principal: ${topSig.message}` : ""}`;
+          }),
+          ...(restClients.length > 0 ? [`(también en riesgo: ${restClients.map((c) => `**${c.customer_name}** — ${c.status}`).join(", ")})`] : []),
+        ];
+        setTopCustomers(urgent);
       })
       .catch(() => {});
   }
@@ -108,6 +84,10 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
   }, [asleep]);
 
   useEffect(() => {
+    if (!active) {
+      clearTimeout(idleTimer.current);
+      return;
+    }
     function wake() {
       setAsleep(false);
       clearTimeout(idleTimer.current);
@@ -123,26 +103,6 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
       window.removeEventListener("keydown", wake);
       window.removeEventListener("click", wake);
     };
-  }, []);
-
-  // Tareas en segundo plano: cada ~3 min BUBU inicia una tarea de duración
-  // ALEATORIA; aparece en la lista de acciones y se elimina al terminar.
-  function startTask() {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const label = TASK_LABELS[Math.floor(Math.random() * TASK_LABELS.length)];
-    setTasks((t) => [...t, { id, label }]);
-    const dur = 6000 + Math.random() * 12000; // aleatorio 6–18s
-    setTimeout(async () => {
-      await refreshPortfolio();
-      setTasks((t) => t.filter((x) => x.id !== id));
-      // El monitoreo de fondo es del POOL → va al Centro de BUBU, no al log personal.
-      logPoolActivity(label);
-    }, dur);
-  }
-  useEffect(() => {
-    const first = setTimeout(startTask, 6000); // una tarea visible al poco de cargar
-    const beat = setInterval(startTask, HEARTBEAT_MS);
-    return () => { clearTimeout(first); clearInterval(beat); };
   }, []);
 
   useEffect(() => {
@@ -171,18 +131,77 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
     if (pendingCreate || creation) logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
   }, [pendingCreate, creation]);
 
-  const working = tasks.length > 0;
-  // Tu interacción tiene prioridad sobre la tarea de fondo.
-  const bubu = (loading || greet.state === "loading") ? "thinking" : speaking ? "speaking" : working ? "working" : asleep ? "sleeping" : "idle";
+  const bubu = (loading || greet.state === "loading") ? "thinking" : speaking ? "speaking" : asleep ? "sleeping" : "idle";
 
   // Saludo inicial: lo GENERA el LLM (variado) y se muestra con efecto de escritura.
+  // La frase de identidad ("Soy BUBU, tu copiloto...") queda FIJA — es la marca.
+  // Todo lo demás (apertura, qué dato destaca, cómo invita a empezar) varía cada
+  // vez: le inyectamos un ángulo al azar para romper la tendencia del modelo a
+  // repetir siempre el mismo párrafo.
   useEffect(() => {
     if (greetStarted.current) return;
+    if (!stats) return; // esperar datos reales del portafolio
     greetStarted.current = true;
     const fallback = lang === "en" ? `Hi ${user} 👋 Ready when you are.` : `¡Hola, ${user}! 👋 Cuando quieras, empezamos.`;
+    const angles = lang === "en"
+      ? [
+          `Open by name-dropping the riskiest client right away — one concrete detail about them, then the rest.`,
+          `Skip pleasantries entirely. Jump straight into what's burning today as if mid-conversation.`,
+          `Sound like a colleague who just reviewed the dashboard before ${user} arrived — conversational, slightly urgent.`,
+          `Start with a question that challenges ${user} to think about priorities before you list them.`,
+          `Lead with the count and what it means for today's workload, then the clients.`,
+          `Be direct and brief like a ops standup: what's on fire, who needs attention, what's the play.`,
+          `Mention something specific — a metric, a deadline, a pattern — before listing clients.`,
+          `Open warm but get to the point fast. One hook sentence, then the situation.`,
+        ]
+      : [
+          `Nombra al cliente más urgente en la primera frase con un detalle concreto — luego el resto.`,
+          `Sin saludos de cortesía. Entra directo a lo que está ardiendo hoy como si ya estuviesen conversando.`,
+          `Suena como un colega que acaba de revisar el estado antes de que llegara ${user} — natural, algo urgente.`,
+          `Empieza con una pregunta que haga pensar a ${user} en prioridades antes de listarlas.`,
+          `Arranca con el número y lo que implica para la jornada de hoy, luego los clientes.`,
+          `Directo como un standup: qué está en fuego, quién necesita atención, cuál es el movimiento.`,
+          `Menciona algo específico — una métrica, una fecha límite, un patrón — antes de listar clientes.`,
+          `Cálido pero rápido. Una frase de enganche, luego la situación.`,
+        ];
+    const angle = angles[Math.floor(Math.random() * angles.length)];
+    const portfolioCtx = lang === "en"
+      ? `PORTFOLIO SNAPSHOT:\n- ${stats.total ?? 0} clients total | ${stats.criticos} critical | ${stats.alerta} warning | ${stats.renovaciones} renewals coming\nTop 3 priorities (pre-ranked by urgency):\n${topCustomers.length ? topCustomers.join("\n") : "- No urgent clients right now"}`
+      : `RESUMEN DEL PORTAFOLIO:\n- ${stats.total ?? 0} clientes en total | ${stats.criticos} críticos | ${stats.alerta} en alerta | ${stats.renovaciones} renovaciones próximas\nTop 3 prioridades (ya ordenadas por urgencia):\n${topCustomers.length ? topCustomers.join("\n") : "- Sin clientes urgentes ahora"}`;
+
     const instr = lang === "en"
-      ? `[GREETING] Greet ${user} by name — warm, brief and varied. If they HAVE customers in THEIR portfolio, tell them how many to work on today and mention any critical one. If their portfolio is EMPTY, be PROACTIVE: tell them there are critical AVAILABLE customers (unclaimed) they can take to start with impact — name 1-2 of them — and invite them to claim one (e.g. "say 'take MamaMia'") or open the Dashboard. Don't list the whole pool. Don't open windows or use any markers.`
-      : `[SALUDO] Saluda a ${user} por su nombre — cálido, breve y variado. Si TIENE clientes en SU portafolio, dile cuántos hay para hoy y menciona si alguno es crítico. Si su portafolio está VACÍO, sé PROACTIVO: dile que hay clientes críticos DISPONIBLES (sin tomar) que puede tomar para arrancar con impacto — menciona 1-2 por nombre — e invítalo a tomar uno (ej. "dime 'toma MamaMia'") o abrir el Dashboard. No listes todo el pool. No abras ventanas ni uses marcadores.`;
+      ? `[GREETING] You are BUBU, an intelligent work copilot. Start with a natural, warm greeting to ${user} — like a coworker who already knows them, not an automated message. Use their name. Vary it every session. Examples: "Good morning, ${user}. Good to see you.", "Hey ${user}, glad you're back.", "Hi ${user}. Hope the day's treating you well." — friendly and professional. Avoid: "How can I help you today?", "I'm BUBU.", "I'm here to assist you.", "As an AI…"
+
+After the greeting, naturally connect to the portfolio status without an abrupt topic change.
+
+${portfolioCtx}
+
+CONTENT (mandatory — always present):
+1. Portfolio totals: total clients, how many critical, how many warning. Always.
+2. Every client in "Top 3 priorities" by name (**bold**) with one plain-language issue each.
+3. If more clients exist beyond top 3, name each one explicitly (**bold**) with their status — never just a count.
+4. A concrete closing suggestion: which client to tackle first and why — specific issue, not a generic question.
+
+STYLE: ${angle}
+
+FORMATTING: Use **bold** for client names and - bullet points for lists. No ## headers. No [[GO:]] markers. No emojis. No raw field names.
+If portfolio is EMPTY: skip the list, invite ${user} to claim an available client.`
+      : `[SALUDO] Eres BUBU, un copiloto de trabajo inteligente. Comienza con un saludo natural y cálido a ${user} — como un compañero de trabajo que ya lo conoce, no un mensaje automático. Usa su nombre. Varíalo en cada sesión. Ejemplos: "Buenos días, ${user}. Me alegra verte.", "Hola, ${user}. Qué gusto tenerte de vuelta.", "¿Qué tal, ${user}? Espero que todo vaya bien." — cercano y profesional. Evita: "¿En qué puedo ayudarte hoy?", "Soy BUBU.", "Estoy aquí para asistirte.", "Como IA…", "¿Cómo estás?" (a menos que fluya natural).
+
+Después del saludo, conecta de forma natural con el estado del portafolio, sin cambiar de tema abruptamente.
+
+${portfolioCtx}
+
+CONTENIDO (obligatorio — siempre presente):
+1. Totales del portafolio: cuántos clientes en total, cuántos críticos, cuántos en alerta. Siempre. Sin excepción.
+2. Cada cliente del "Top 3 prioridades" por nombre (**negrita**) con un problema clave en lenguaje simple.
+3. Si hay más clientes fuera del top 3, nómbralos explícitamente (**negrita**) con su estado — nunca solo el conteo.
+4. Cierre con sugerencia concreta: qué cliente atacar primero y por qué — problema específico, no pregunta genérica.
+
+ESTILO: ${angle}
+
+FORMATO: Usa **negrita** para nombres de clientes y viñetas (- ) para listas. Prohibido: encabezados (##), marcadores [[GO:]], emojis, nombres de campos técnicos.
+Si el portafolio está VACÍO: no listes nada, invita a ${user} a tomar un cliente disponible.`;
     (async () => {
       let full = fallback;
       try { const { reply } = await chat(instr, [], undefined, null, lang, user); if (reply && reply.trim()) full = reply.trim(); } catch { /* usa fallback */ }
@@ -198,7 +217,7 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
       };
       setTimeout(step, 150);
     })();
-  }, []); // solo al montar
+  }, [stats, topCustomers]); // dispara cuando llegan los datos del portafolio
 
   const [canUp, setCanUp] = useState(false);
   const [canDown, setCanDown] = useState(false);
@@ -214,21 +233,35 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
     e?.preventDefault?.();
     const msg = (text ?? input).trim();
     if (!msg || loading) return;
-    const history = messages.map(({ role, content }) => ({ role, content }));
+    const history = [
+      // El saludo inicial se muestra en su propio bloque (no en `messages`), pero
+      // debe ir incluido en el historial para que BUBU recuerde lo que ya dijo.
+      ...(greet.state === "done" && greet.shown ? [{ role: "assistant", content: greet.shown }] : []),
+      ...messages.map(({ role, content }) => ({ role, content })),
+    ];
     setMessages((p) => [...p, { role: "user", content: msg }]);
     setInput("");
     setLoading(true);
     try {
       // Portfolio (sin customerId), pero con el cliente en foco como contexto
       // para resolver referencias sin tener que nombrarlo.
-      const { reply, provider, model, actions } = await chat(msg, history, undefined, activeCustomerId, lang, user);
+      const { reply, provider, model, actions } = await chat(msg, history, undefined, activeCustomerId, lang, user, openPanels);
       setMessages((p) => [...p, { role: "assistant", content: reply, provider, model }]);
       setSpeaking(true);
       setTimeout(() => setSpeaking(false), 3000);
       // Ejecuta acciones de la IA (navegar por rutas / generar cliente mock)
       (actions ?? []).forEach(async (a) => {
         if (a.type === "navigate" && a.path) {
-          navigate(a.path, onOpen);
+          // Wrapper que canonicaliza el ID antes de abrir (el modelo genera IDs en minúsculas)
+          const openCanonical = (type, props = {}, key) => {
+            if (type === "detalle" && props?.id && resolveId) {
+              const cid = resolveId(props.id);
+              onOpen(type, { ...props, id: cid }, key ? key.replace(props.id, cid) : key);
+            } else {
+              onOpen(type, props, key);
+            }
+          };
+          navigate(a.path, openCanonical, resolveName);
         } else if (a.type === "claim_customer" && a.id) {
           try { await claimCustomer(a.id, user); onPortfolioChange?.(); }
           catch (e) { setMessages((p) => [...p, { role: "assistant", content: `No pude tomarlo: ${e.message}` }]); }
@@ -247,102 +280,100 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
     }
   }
 
-  // Creación del expediente en ETAPAS visibles (simula consultar N sistemas).
+  // Creación del expediente via SSE: cada paso del pipeline emite un evento real.
   async function runCreation(name) {
     setPendingCreate(null);
-    setCreation({
-      name,
-      steps: [
-        { label: t("create.step1"), status: "running" },
-        { label: t("create.step2"), status: "pending" },
-        { label: t("create.step3"), status: "pending" },
-      ],
-    });
-    const setStep = (i, status) =>
-      setCreation((c) => (c ? { ...c, steps: c.steps.map((s, k) => (k === i ? { ...s, status } : s)) } : c));
+
+    const STEPS = [
+      { key: "raw_data", label: t("create.step1") },
+      { key: "health",   label: t("create.step.health") },
+      { key: "ai",       label: t("create.step2") },
+      { key: "present",  label: t("create.step3") },
+    ];
+    setCreation({ name, steps: STEPS.map((s, i) => ({ ...s, status: i === 0 ? "running" : "pending" })) });
+
+    const setStep = (key, status, cause) =>
+      setCreation((c) => c ? { ...c, steps: c.steps.map((s) => s.key === key ? { ...s, status, cause } : s) } : c);
+
+    let customerId = null;
+    let aiComplete = false;
+    let fatalError = null;
+
     try {
-      await sleep(2600); // simula la latencia de consultar varios sistemas
-      const { id } = await createMockCustomer(name, user, lang);
-      setStep(0, "done");
-      setStep(1, "running");
-      // Espera a que el análisis IA reemplace al base (máx ~40s).
-      let aiReady = false;
-      for (let t = 0; t < 8 && !aiReady; t++) {
-        await sleep(5000);
-        try {
-          const d = await getAnalysis(id);
-          if (d.findings && !d.findings.heuristic_only) aiReady = true;
-        } catch { /* sigue intentando */ }
+      const res = await fetch("/api/customers/mock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, owner: user, lang }),
+      });
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop(); // guarda línea incompleta
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          let evt;
+          try { evt = JSON.parse(line.slice(6)); } catch { continue; }
+
+          if (evt.event === "step") {
+            setStep(evt.step, evt.status === "working" ? "running" : evt.status, evt.cause);
+            // Activa el siguiente paso cuando el actual termina (done o error no-fatal)
+            if (evt.status === "done" || evt.status === "error") {
+              const next = { raw_data: "health", health: "ai", ai: "present" }[evt.step];
+              if (next) setStep(next, "running");
+            }
+          } else if (evt.event === "error") {
+            // Error fatal: marca el paso y detiene
+            setStep(evt.step, "error", evt.cause);
+            fatalError = { step: evt.step, cause: evt.cause };
+          } else if (evt.event === "complete") {
+            customerId = evt.id;
+            aiComplete = evt.aiComplete;
+          }
+        }
       }
-      setStep(1, "done");
-      setStep(2, "running");
-      await refreshPortfolio();
-      onPortfolioChange?.();
-      onOpen("detalle", { id, title: name }, `detalle:${id}`);
-      setStep(2, "done");
-      // Archiva el trace en el log de actividad de BUBU (en vez de borrarlo).
-      setTraces((tr) => [{
-        id: `cr-${Date.now()}`, kind: "create", at: Date.now(),
-        title: `${t("create.title", { name })}`,
-        steps: [t("create.step1"), aiReady ? t("create.step2") : t("analysis.pending"), t("create.step3")],
-      }, ...tr].slice(0, 40));
-      setMessages((p) => [...p, { role: "assistant", content: aiReady ? t("create.done", { name }) : t("create.done_base", { name }) }]);
-      setTimeout(() => setCreation(null), 1400);
     } catch (err) {
-      setCreation(null);
-      setMessages((p) => [...p, { role: "assistant", content: `No pude generar a ${name}: ${err.message}` }]);
+      fatalError = { step: "raw_data", cause: err.message };
     }
+
+    if (fatalError) {
+      setMessages((p) => [...p, {
+        role: "assistant",
+        content: t("create.error", { name, step: t(`create.step.${fatalError.step}`), cause: fatalError.cause }),
+      }]);
+      setTimeout(() => setCreation(null), 3000);
+      return;
+    }
+
+    // Abre la ventana de detalle
+    setStep("present", "running");
+    await refreshPortfolio();
+    onPortfolioChange?.();
+    onOpen("detalle", { id: customerId, title: name }, `detalle:${customerId}`);
+    setStep("present", "done");
+
+    setMessages((p) => [...p, {
+      role: "assistant",
+      content: aiComplete ? t("create.done", { name }) : t("create.done_no_ai", { name }),
+    }]);
+    setTimeout(() => setCreation(null), 1400);
   }
 
   return (
     <div className="homew">
       <div className="homew-chathead">
         <BubuAvatar state={bubu} size={92} alive={wakePulse} variant={avatarVariant} />
-        <span className={`bubu-state-badge st-${bubu}`}>{t("home.state." + bubu)}</span>
       </div>
 
-      {/* Franja de estado fija (espacio propio de BUBU): siempre ocupa el mismo
-          alto, así las tareas de fondo entran/salen sin mover el chat. */}
-      <div className={`bubu-status${working ? " active" : ""}`}>
-        {working ? (
-          <>
-            <span className="bubu-task-spin" />
-            <span className="bubu-status-text"><b>{t("home.background")}</b> {tasks[tasks.length - 1].label}</span>
-            {tasks.length > 1 && <span className="bubu-status-count">+{tasks.length - 1}</span>}
-          </>
-        ) : (
-          <span className="bubu-status-idle">{t("home.idle")}</span>
-        )}
-        <button className={`bubu-trace-btn${showTraces ? " active" : ""}`} onClick={() => setShowTraces((s) => !s)} title={t("home.activity")}><LogIcon /> {traces.length}</button>
-      </div>
+      <div className="bubu-status" />
 
       <div className="homew-conv-wrap">
-        {showTraces && (
-          <div className="bubu-traces">
-            <div className="bubu-traces-h">
-              <span className="traces-h-title"><LogIcon /> {t("home.activity")}</span>
-              <button onClick={() => setShowTraces(false)} title={t("modal.cancel")} aria-label={t("modal.cancel")}>
-                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 4l8 8M12 4l-8 8" /></svg>
-              </button>
-            </div>
-            <div className="bubu-traces-body">
-              {traces.length === 0 ? (
-                <p className="muted small">{t("home.activity.empty")}</p>
-              ) : (
-                traces.map((tr) => (
-                  <div key={tr.id} className={`trace trace-${tr.kind}`}>
-                    <div className="trace-t">
-                      <span className="trace-ic"><TraceIcon kind={tr.kind} /></span>
-                      <span>{tr.title}</span>
-                      <span className="trace-time">{fmtTime(tr.at)}</span>
-                    </div>
-                    {tr.steps && <ul className="trace-steps">{tr.steps.map((s, i) => <li key={i}>✓ {s}</li>)}</ul>}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        )}
         <button className="conv-nav up" disabled={!canUp} onClick={() => scrollConv(-220)} title={t("home.scroll_up")} aria-label={t("home.scroll_up")}>
           <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10l4-4 4 4" /></svg>
         </button>
@@ -362,7 +393,6 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
               <div className="hw-chips">
                 <button onClick={() => onOpen("clientes")}>{t("home.chip.atrisk")}</button>
                 <button onClick={() => send(null, t("home.q.critical"))}>{t("home.chip.critical")}</button>
-                <button onClick={() => send(null, t("home.q.changed"))}>{t("home.chip.changed")}</button>
               </div>
             )}
           </div>
@@ -374,7 +404,7 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
             {m.role === "assistant" && m.model && <div className="msg-meta">vía {m.provider} · {m.model}</div>}
           </div>
         ))}
-        {loading && <div className="msg assistant"><div className="bubble assistant typing">{t("home.analyzing")}</div></div>}
+        {loading && <div className="msg assistant"><div className="bubble assistant typing"><span className="typing-dots"><span /><span /><span /></span></div></div>}
 
         {pendingCreate && (
           <div className="bubu-confirm">
@@ -392,8 +422,15 @@ export default function HomeWindow({ user, avatarVariant, onOpen, onPortfolioCha
             <ul>
               {creation.steps.map((s, i) => (
                 <li key={i} className={`st-${s.status}`}>
-                  {s.status === "running" ? <span className="bubu-task-spin" /> : <span className="st-ic">{s.status === "done" ? "✓" : "○"}</span>}
-                  {s.label}
+                  {s.status === "running"
+                    ? <span className="bubu-task-spin" />
+                    : <span className="st-ic">
+                        {s.status === "done" ? "✓" : s.status === "error" ? "✕" : "○"}
+                      </span>}
+                  <span className="st-label">{s.label}</span>
+                  {s.status === "error" && s.cause && (
+                    <span className="st-cause">{s.cause}</span>
+                  )}
                 </li>
               ))}
             </ul>

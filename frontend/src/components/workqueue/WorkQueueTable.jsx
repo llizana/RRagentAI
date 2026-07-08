@@ -8,10 +8,11 @@ export default function WorkQueueTable({ entries, onView, onChat, onAssign }) {
     <table className="mp-table wq-table">
       <thead>
         <tr>
-          <th>{t("wq.col.priority")}</th>
           <th>{t("wq.col.customer")}</th>
+          <th>{t("wq.col.health")}</th>
+          <th>{t("wq.col.event")}</th>
           <th>{t("wq.col.reason")}</th>
-          <th>{t("wq.col.action")}</th>
+          <th>{t("wq.col.priority")}</th>
           <th>{t("wq.col.owner")}</th>
           <th>{t("wq.col.status")}</th>
           <th className="wq-col-actions">{t("wq.col.actions")}</th>

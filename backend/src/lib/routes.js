@@ -14,6 +14,7 @@ export const ROUTES = [
   { path: "/cliente/:id/timeline", label: "Timeline", contains: "historial de eventos del cliente" },
   { path: "/cliente/:id/provisioning", label: "Provisioning", contains: "contrato, renovación, valor anual, puntos de servicio y medidores" },
   { path: "/cliente/:id/analisis", label: "Análisis", contains: "hallazgos de la IA: causa raíz, evidencia y recomendaciones" },
+  { path: "/cliente/:id/acciones", label: "Acciones", contains: "checklist de acciones inmediatas, corto plazo y renovación para trabajar con el cliente" },
   { path: "/cliente/:id/evidencia", label: "Evidencia", contains: "fuentes de datos disponibles del cliente" },
 ];
 
@@ -35,8 +36,9 @@ export const PANEL_ALIASES = {
   facturacion: ["factur", "fatur", "billing", "bill ", "invoice", "mora", "saldo", "balance", "cobro", "pago", "paymen", "disput", "overdue", "cargo"],
   soporte: ["soporte", "support", "ticket", "sla", "csat", "incidenc", "averia", "outage", "corte", "queja", "complaint", "helpdesk", "mesa de ayuda"],
   timeline: ["timeline", "linea de tiempo", "historial", "history", "evento", "event", "cronolog", "actividad"],
-  provisioning: ["provision", "contrato", "contract", "renovac", "renewal", "puntos de servicio", "service point", "termino", "terms", "clausula", "clause"],
-  analisis: ["analisis", "analysis", "hallazgo", "finding", "causa", "root cause", "recomend", "recommend", "insight", "diagnost"],
+  provisioning: ["provision", "contrato", "contract", "renovac", "renewal", "puntos de servicio", "service point", "termino", "terms", "clausula", "clause", "enrol", "enrollm", "onboard", "alta", "incorporac", "dado de alta", "inicio del servicio", "activacion", "activation"],
+  analisis: ["analisis", "analysis", "hallazgo", "finding", "causa", "root cause", "insight", "diagnost"],
+  acciones: ["accion", "action", "tomar accion", "paso a seguir", "siguiente paso", "next step", "que hacemos", "que hacer", "resolver", "solucionar", "solucionar", "remediar", "medida", "plan de accion", "action plan", "checklist", "tarea", "task", "pendiente"],
   evidencia: ["evidencia", "evidence", "fuente", "source", "sustento"],
 };
 

@@ -47,15 +47,30 @@ const NAV = [
   },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ collapsed, onToggle }) {
   const t = useT();
   return (
-    <nav className="opsc-sidebar" aria-label={t("ops.title")}>
+    <nav className={`opsc-sidebar${collapsed ? " collapsed" : ""}`} aria-label={t("ops.title")}>
+      <button
+        type="button"
+        className="opsc-sidebar-toggle"
+        onClick={onToggle}
+        aria-label={t(collapsed ? "ops.nav.expand" : "ops.nav.collapse")}
+        aria-expanded={!collapsed}
+        title={t(collapsed ? "ops.nav.expand" : "ops.nav.collapse")}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {collapsed
+            ? <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>
+            : <><path d="M6 6l12 12" /><path d="M18 6 6 18" /></>}
+        </svg>
+      </button>
       {NAV.map((item) => (
         <NavLink
           key={item.slug}
           to={`/admin/${item.slug}`}
           className={({ isActive }) => `opsc-sidebar-item${isActive ? " active" : ""}`}
+          title={collapsed ? t(item.labelKey) : undefined}
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {item.icon}

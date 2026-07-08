@@ -1,12 +1,6 @@
 import { useLang } from "../../i18n.jsx";
 
-/**
- * Cabecera del Operations Center.
- * Reutiliza el patrón de toolbar de la app (botones de idioma/tema, clases
- * existentes) para no introducir un segundo lenguaje de diseño.
- * El estado de tema vive en el AdminLayout; aquí solo se dispara onToggleTheme.
- */
-export default function Header({ theme, onToggleTheme, onBack }) {
+export default function Header({ theme, onToggleTheme, user, onLogout }) {
   const { t, lang, setLang } = useLang();
   return (
     <header className="opsc-header">
@@ -28,7 +22,9 @@ export default function Header({ theme, onToggleTheme, onBack }) {
             <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M6.2 1.6A6.4 6.4 0 1 0 14.4 9.8 5 5 0 0 1 6.2 1.6Z" /></svg>
           )}
         </button>
-        <button className="ghost-btn" onClick={onBack}>{t("ops.back")}</button>
+        <button className="avatar-chip" onClick={onLogout} title={t("top.logout")} aria-label={t("top.logout")}>
+          {(user?.[0] ?? "?").toUpperCase()}
+        </button>
       </div>
     </header>
   );

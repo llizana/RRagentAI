@@ -17,8 +17,8 @@ backend/data/monitoring-configuration.json
 backend/data/ai-configuration.json
 backend/data/platform-configuration.json
 backend/data/prompts/
-backend/data/contracts/*MOCK*
-backend/data/customer-health-history/*MOCK*
+backend/data/contracts/
+backend/data/customer-health-history/
 .env
 .env.local
 *.log

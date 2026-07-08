@@ -63,17 +63,3 @@ export function writeDomain(filename, configuration, updatedBy) {
   writeFileSync(join(dir, filename), JSON.stringify(payload, null, 2));
   return { ...payload, saved: true };
 }
-
-/** Lee/escribe texto plano (plantillas de prompt) bajo data/<subpath>. */
-export function readText(subpath, fallback = "") {
-  const file = join(baseDir(), subpath);
-  if (!existsSync(file)) return fallback;
-  try { return readFileSync(file, "utf-8"); } catch { return fallback; }
-}
-export function writeText(subpath, content) {
-  const file = join(baseDir(), subpath);
-  const dir = dirname(file);
-  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-  writeFileSync(file, content);
-  return content;
-}

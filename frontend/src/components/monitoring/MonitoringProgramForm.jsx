@@ -12,7 +12,7 @@ import { useT } from "../../i18n.jsx";
 // etiquetas visibles se traducen vía i18n; el backend valida igualmente.
 const STATUSES = ["draft", "active", "inactive", "archived"];
 const PRIORITIES = ["low", "medium", "high"];
-const FREQUENCIES = ["hourly", "daily", "weekly", "monthly"];
+const FREQUENCIES = ["every_minute", "hourly", "daily", "weekly", "monthly"];
 
 const criteriaToRows = (criteria) => {
   const rows = Object.entries(criteria ?? {}).map(([key, value]) => ({

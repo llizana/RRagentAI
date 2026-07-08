@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import { loadData } from "./lib/dataStore.js";
+import { loadData, backfillContacts } from "./lib/dataStore.js";
+import { loadPrompts } from "./lib/configuration/aiConfigurationService.js";
+import { generateContacts } from "./lib/mockCustomer.js";
 import { loadPrograms } from "./lib/monitoring/monitoringRepository.js";
 import { loadExecutions } from "./lib/scheduler/executionHistoryService.js";
 import { generateQueue } from "./lib/workqueue/queueService.js";
@@ -17,6 +19,10 @@ import recoveryRouter from "./routes/recovery.js";
 import activityRouter from "./routes/activity.js";
 import platformHealthRouter from "./routes/platformHealth.js";
 import configurationRouter from "./routes/configuration.js";
+import mockEventsRouter from "./routes/mockEvents.js";
+import eventsRouter from "./routes/events.js";
+import analysisRouter from "./routes/analysis.js";
+import { connectDB } from "./db/index.js";
 
 dotenv.config();
 
@@ -26,17 +32,11 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
-const loaded = loadData();
-const loadedPrograms = loadPrograms();
-const loadedExecutions = loadExecutions();
-// EPIC-05: reconstruye la cola de trabajo desde la Customer Health Intelligence
-// persistida. La cola es una proyección; sin este rebuild quedaba vacía al
-// reiniciar (los clientes elegibles "desaparecían"). Preserva el estado
-// operativo de cada entrada y no toca las asignaciones (archivo aparte).
-const loadedQueue = generateQueue();
+// Boot: conectar DB → cargar datos → arrancar servidor
+let bootData = { customers: 0, contracts: 0, policies: 0 };
 
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", service: "Renewal & Retention Agent", data: loaded });
+  res.json({ status: "ok", service: "Renewal & Retention Agent", data: bootData });
 });
 
 app.use("/api/customers", customersRouter);
@@ -51,11 +51,30 @@ app.use("/api/recovery", recoveryRouter);
 app.use("/api/admin", activityRouter);
 app.use("/api/admin", platformHealthRouter);
 app.use("/api/admin", configurationRouter);
+app.use("/api/admin", mockEventsRouter);
+app.use("/api/events",  eventsRouter);
+app.use("/api/admin",   analysisRouter);
 
-app.listen(PORT, () => {
-  console.log(`Renewal & Retention Agent backend en http://localhost:${PORT}`);
-  console.log(`Datos cargados: ${loaded.customers} clientes, ${loaded.contracts} contratos, ${loaded.policies} políticas`);
-  console.log(`Monitoring Programs cargados: ${loadedPrograms}`);
-  console.log(`Ejecuciones en historial: ${loadedExecutions}`);
-  console.log(`Cola de trabajo: ${loadedQueue.length} clientes`);
-});
+// Boot: conectar DB → cargar datos → ENTONCES abrir puerto
+(async () => {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error("[DB] Error conectando a MongoDB:", err.message);
+  }
+
+  const loadedPrograms   = loadPrograms();
+  const loadedExecutions = loadExecutions();
+  bootData = await loadData();
+  await loadPrompts();
+  backfillContacts(generateContacts);
+  const loadedQueue = generateQueue();
+
+  console.log(`Datos cargados: ${bootData.customers} clientes, ${bootData.contracts} contratos, ${bootData.policies} políticas`);
+  console.log(`Monitoring Programs: ${loadedPrograms} | Ejecuciones: ${loadedExecutions} | Cola: ${loadedQueue.length}`);
+
+  app.listen(PORT, () => {
+    console.log(`Renewal & Retention Agent backend en http://localhost:${PORT}`);
+    console.log("Scheduler BUBU en espera — actívalo desde el Dashboard (Heartbeat toggle).");
+  });
+})();
